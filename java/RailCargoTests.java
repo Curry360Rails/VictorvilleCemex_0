@@ -13,11 +13,13 @@ public class RailCargoTests {
         try {action.run();} catch(IllegalArgumentException ex) {rejected=true;}
         check(rejected,message);
     }
+    /** Minimal stand-in for native railcar geometry. */
     public static class Car {
         final double length;
         Car(double length){this.length=length;}
         public double getLength(){return length;}
     }
+    /** Minimal stand-in for native train API. */
     public static class Train {
         final Car[] cars;
         Train(Car...cars){this.cars=cars;}
@@ -27,6 +29,7 @@ public class RailCargoTests {
     static RailCargo.Plan plan(Train t,boolean load,boolean roll,boolean forward) {
         return new RailCargo.Plan(t,"coal",load,roll,forward,3600,0,1);
     }
+    /** Exercise all combinations of direction, mode and operation. */
     public static int run() {
         assertions=0;
         for(boolean load:new boolean[]{false,true})
@@ -42,6 +45,11 @@ public class RailCargoTests {
             check(p.eligible==2,"two eligible cars");
             check(p.steps.size()==(roll?4:2),"correct service steps");
             near(p.length,57,"mixed car lengths");
+            // Explicit independent endpoints for this asymmetric fixture.
+            p.index=p.steps.size()-1;
+            near(p.target(100,forward?1:-1,roll),
+                roll?(forward?157:43):(forward?151:68),"final mixed-length alignment");
+            p.index=0;
             if(roll) near(p.speed,0.12,"automatic safe speed uses shortest service time");
             double total=0;
             for(RailCargo.Step step:p.steps) {
@@ -63,7 +71,23 @@ public class RailCargoTests {
             rejects(()->p.validateFootprint(980,1,1000),"positive overflow rejected");
             rejects(()->p.validateFootprint(20,-1,1000),"negative overflow rejected");
         }
-        Car a=new Car(10);Train t=new Train(a);RailCargo.setCargo(a,"coal",100,100);
+        // Regression for the native 14.1 m consist, including the trailing locomotive.
+        Car loco14=new Car(14.1), coal14a=new Car(14.1), coke14=new Car(14.1), coal14b=new Car(14.1);
+        Train t14=new Train(loco14,coal14a,coke14,coal14b);
+        RailCargo.setLocomotive(loco14);
+        RailCargo.setCargo(coal14a,"coal",50,118);
+        RailCargo.setCargo(coke14,"coke",75,118);
+        RailCargo.setCargo(coal14b,"coal",118,118);
+        for(boolean forward:new boolean[]{false,true})
+        for(boolean rolling:new boolean[]{false,true}) {
+            RailCargo.Plan p14=plan(t14,false,rolling,forward);
+            p14.index=p14.steps.size()-1;
+            near(p14.target(500,forward?1:-1,rolling),
+                rolling?(forward?556.4:443.6):(forward?549.35:464.75),
+                "14.1 m fixture endpoint");
+        }
+        // Invalid inputs and single-car geometry boundary cases.
+    Car a=new Car(10);Train t=new Train(a);RailCargo.setCargo(a,"coal",100,100);
         rejects(()->new RailCargo.Plan(t,"coal",false,true,true,3600,1,1),"unsafe fixed crawl speed rejected");
         rejects(()->new RailCargo.Plan(t,"coal",false,false,true,0,0,1),"zero transfer rate rejected");
         rejects(()->new RailCargo.Plan(t,"",false,false,true,3600,0,1),"blank commodity rejected");

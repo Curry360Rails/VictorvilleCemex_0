@@ -22,17 +22,22 @@
 public long movementSamples;
 private final boolean[] completed=new boolean[11];
 private final boolean[] sawService=new boolean[11];
+// Map fixture indices to the primary stations.
 private TrainLoadUnload[] stations() {
     return new TrainLoadUnload[]{station0,station1,station2,station3,station4,station5,station6,station7,station8,station9,station10};
 }
+// Fail fast with a native-test-specific message.
 private void require(boolean ok, String message) {
     if(!ok) throw new IllegalStateException("NATIVE TEST FAILED: "+message);
 }
+// Allow small numerical errors in native rail movement.
 private void near(double actual,double expected,String message) {
     require(Math.abs(actual-expected)<0.02,message+": "+actual+" != "+expected);
 }
+// Fixture operation and direction are independent of the station implementation.
 private boolean loading(int i) {return i==1 || i==3 || i==5 || i==7 || i==10;}
 private boolean forwards(int i) {return !(i>=4 && i<=7);}
+// Initialize cargo once; locomotive and incompatible coke must remain untouched.
 private void setupTrain(Agent train,int i) {
     Object loco=RailCargo.car(train,0);
     RailCargo.setCargo(loco,"",0,118);RailCargo.setLocomotive(loco);
@@ -41,6 +46,7 @@ private void setupTrain(Agent train,int i) {
     RailCargo.setCargo(RailCargo.car(train,3),loading(i)?"":(i==8?"coke":"coal"),loading(i)?0:118,118);
     traceln("START scenario "+i+" | "+(loading(i)?"load":"dump")+" | "+(stations()[i].constantSpeed?"rolling":"stop")+" | "+(forwards(i)?"forward":"reverse"));
 }
+// Sample actual motion and cargo bounds during service.
 private void observeStations() {
     TrainLoadUnload[] all=stations();
     for(int i=0;i<all.length;i++) {
@@ -57,6 +63,21 @@ private void observeStations() {
         }
     }
 }
+// Independent test oracle: fixture cars 1 and 3 are the coal cars.
+// Do not use Plan.target() here: that would repeat the implementation under test.
+private double expectedAdvance(Agent train, boolean forward, boolean rolling) {
+    int n=(int)RailCargo.number(train,"size");
+    double distance=0, lastCenter=0;
+    for(int k=0;k<n;k++) {
+        int j=forward?k:n-1-k;
+        double length=RailCargo.number(RailCargo.car(train,j),"getLength");
+        if(j==1 || j==3) lastCenter=distance+length/2;
+        distance+=length;
+    }
+    // Rolling service passes the whole consist, including non-serviceable cars.
+    return rolling?distance:lastCenter;
+}
+// Check cargo, geometry and service time independently of the station plan.
 private void checkTrain(Agent train,int i) {
     require(!completed[i],"scenario completed twice: "+i);
     TrainLoadUnload s=stations()[i];
@@ -73,17 +94,20 @@ private void checkTrain(Agent train,int i) {
         near(RailCargo.state(RailCargo.car(train,1)).amount,expected,"car 1 final cargo "+i);
         near(RailCargo.state(RailCargo.car(train,3)).amount,expected,"car 3 final cargo "+i);
         if(i!=10) {
-            double advance=s.constantSpeed?40:35;
-            double target=500+(forwards(i)?advance:-advance);
+            double advance = expectedAdvance(train,forwards(i),s.constantSpeed);
+            double target=s.offset+(forwards(i)?advance:-advance);
             near(((Number)RailCargo.side(train,"getOffset",forwards(i))).doubleValue(),target,"final train alignment "+i);
         }
-        double serviceMinimum=s.constantSpeed?40/s.lastCrawlSpeed:s.lastTrainTonnes/(4000.0/3600);
+        // Total elapsed time includes approach; this is only a service lower bound.
+        double serviceMinimum=s.constantSpeed
+            ? expectedAdvance(train,forwards(i),true)/s.lastCrawlSpeed
+            : s.lastTrainTonnes/(s.transferRateTph/3600.0);
         require(s.lastTrainSeconds+0.02>=serviceMinimum,"service time lower bound "+i);
     }
     if(i==9) {near(second9.lastTrainTonnes,0,"repeat dump transfers nothing");require(second9.lastTrainCars==0,"repeat dump has no work");}
     if(i==10) {
         near(second10.lastTrainTonnes,236,"load then dump conserved cargo");
-        near(((Number)RailCargo.side(train,"getOffset",false)).doubleValue(),375,"reverse return station alignment");
+        near(((Number)RailCargo.side(train,"getOffset",false)).doubleValue(),second10.offset-expectedAdvance(train,false,false),"reverse return station alignment");
     }
     completed[i]=true;testsPassed++;traceln("PASS native scenario "+i+" ("+testsPassed+"/11)");
     if(testsPassed==11) {traceln("ALL 11 NATIVE SCENARIOS PASSED; motion samples="+movementSamples);finishSimulation();}
@@ -100,7 +124,8 @@ source6.inject();
 source7.inject();
 source8.inject();
 source9.inject();
-source10.inject();]]></StartupCode>
+source10.inject();
+//station0.presentation.getOwner().]]></StartupCode>
 			<Generic>false</Generic>
 			<GenericParameter>
 				<Id>1792597976184</Id>
@@ -404,7 +429,7 @@ source10.inject();]]></StartupCode>
 				<Connector>
 					<Id>1806500000153</Id>
 					<Name><![CDATA[connector1806500000152]]></Name>
-					<X>620</X><Y>305</Y>
+					<X>630</X><Y>295</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -431,13 +456,13 @@ source10.inject();]]></StartupCode>
 					</TargetConnectableItemReference>
 					<Points>
 						<Point><X>0</X><Y>0</Y></Point>
-						<Point><X>80</X><Y>0</Y></Point>
+						<Point><X>79</X><Y>30</Y></Point>
 					</Points>
 				</Connector>
 				<Connector>
 					<Id>1806500000155</Id>
 					<Name><![CDATA[connector1806500000154]]></Name>
-					<X>720</X><Y>305</Y>
+					<X>789</X><Y>325</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -464,7 +489,7 @@ source10.inject();]]></StartupCode>
 					</TargetConnectableItemReference>
 					<Points>
 						<Point><X>0</X><Y>0</Y></Point>
-						<Point><X>210</X><Y>0</Y></Point>
+						<Point><X>141</X><Y>-30</Y></Point>
 					</Points>
 				</Connector>
 				<Connector>
@@ -1000,7 +1025,7 @@ source10.inject();]]></StartupCode>
 				<Event>
 					<Id>1806500000260</Id>
 					<Name><![CDATA[watchTests]]></Name>
-					<X>700</X><Y>460</Y>
+					<X>480</X><Y>40</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -1027,10 +1052,78 @@ source10.inject();]]></StartupCode>
 						</RecurrenceCode>
 						<Condition><![CDATA[false]]></Condition>
 					</Properties>
-					<Action><![CDATA[observeStations();
-if(time(SECOND)>3000 && testsPassed<11) throw new IllegalStateException("TEST TIMEOUT: only "+testsPassed+"/11 completed");]]></Action>
+					<Action><![CDATA[// Periodic motion sampling and timeout diagnostics.
+observeStations();
+
+if (time(SECOND) > 3000 && testsPassed < 11) {
+    TrainLoadUnload[] all = stations();
+
+    for (int i = 0; i < all.length; i++) {
+        if (completed[i]) continue;
+
+        TrainLoadUnload s = all[i];
+        Agent train = s.getActiveTrain();
+
+        traceln("INCOMPLETE scenario " + i
+            + " | rolling=" + s.constantSpeed
+            + " | transferring=" + s.isTransferring()
+            + " | carIndex=" + s.getCurrentCarIndex()
+            + " | transferred=" + s.getActiveQuantity()
+            + " | crawlSpeed=" + s.getConfiguredCrawlSpeed());
+
+        if (train != null) {
+            traceln("  speed="
+                + RailCargo.number(train, "getSpeed")
+                + " | offset="
+                + RailCargo.side(train, "getOffset", forwards(i))
+                + " | distanceDriven="
+                + RailCargo.number(train, "getDistanceDriven"));
+        }
+    }
+
+    throw new IllegalStateException(
+        "TEST TIMEOUT: only " + testsPassed + "/11 completed");
+}]]></Action>
 				</Event>
 			</Events>
+			<Functions>
+				<Function AccessType="default" StaticFunction="false">
+					<ReturnModificator>VOID</ReturnModificator>
+					<ReturnType><![CDATA[double]]></ReturnType>
+					<Id>1796153914154</Id>
+					<Name><![CDATA[positionAtOffset]]></Name>
+					<ExcludeFromBuild>true</ExcludeFromBuild>
+					<X>700</X><Y>40</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Parameter>
+						<Name><![CDATA[offset]]></Name>
+						<Type><![CDATA[double]]></Type>
+					</Parameter>
+					<Parameter>
+						<Name><![CDATA[isMeters]]></Name>
+						<Type><![CDATA[boolean]]></Type>
+					</Parameter>
+					<Body><![CDATA[double offset=offsetMeters;
+if(isMeters){
+	// Convert metres to model units (pixels).
+	offset = offsetMeters
+    * track.length() / track.length(METER);
+}
+
+// Validate the offset.
+if (offset < 0 || offset > track.length()) {
+    throw new IllegalArgumentException(
+        "Offset outside railway track"
+    );
+}
+
+// Return coordinates and orientation at the offset.
+return track.getPositionAtOffset(offset, null);]]></Body>
+				</Function>
+			</Functions>
 
 			<EmbeddedObjects>
 				<EmbeddedObject>
@@ -1227,7 +1320,7 @@ if(time(SECOND)>3000 && testsPassed<11) throw new IllegalStateException("TEST TI
 						<Parameter>
 							<Name><![CDATA[carLength]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[10]]></Code>
+								<Code><![CDATA[22]]></Code>
 								<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
 							</Value>
 						</Parameter>
@@ -1323,6 +1416,7 @@ if(time(SECOND)>3000 && testsPassed<11) throw new IllegalStateException("TEST TI
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
 					<ShowLabel>true</ShowLabel>
+					<PresentationId>1796152012867</PresentationId>
 					<ActiveObjectClass>
 						<PackageName><![CDATA[train_load_unload_tests]]></PackageName>
 						<ClassName><![CDATA[TrainLoadUnload]]></ClassName>
@@ -1649,7 +1743,7 @@ if(time(SECOND)>3000 && testsPassed<11) throw new IllegalStateException("TEST TI
 						<Parameter>
 							<Name><![CDATA[carLength]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[10]]></Code>
+								<Code><![CDATA[22]]></Code>
 								<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
 							</Value>
 						</Parameter>
@@ -1745,6 +1839,7 @@ if(time(SECOND)>3000 && testsPassed<11) throw new IllegalStateException("TEST TI
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
 					<ShowLabel>true</ShowLabel>
+					<PresentationId>1796155908327</PresentationId>
 					<ActiveObjectClass>
 						<PackageName><![CDATA[train_load_unload_tests]]></PackageName>
 						<ClassName><![CDATA[TrainLoadUnload]]></ClassName>
@@ -2074,7 +2169,7 @@ if(time(SECOND)>3000 && testsPassed<11) throw new IllegalStateException("TEST TI
 						<Parameter>
 							<Name><![CDATA[carLength]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[10]]></Code>
+								<Code><![CDATA[22]]></Code>
 								<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
 							</Value>
 						</Parameter>
@@ -2170,6 +2265,7 @@ if(time(SECOND)>3000 && testsPassed<11) throw new IllegalStateException("TEST TI
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
 					<ShowLabel>true</ShowLabel>
+					<PresentationId>1796155856098</PresentationId>
 					<ActiveObjectClass>
 						<PackageName><![CDATA[train_load_unload_tests]]></PackageName>
 						<ClassName><![CDATA[TrainLoadUnload]]></ClassName>
@@ -2499,7 +2595,7 @@ if(time(SECOND)>3000 && testsPassed<11) throw new IllegalStateException("TEST TI
 						<Parameter>
 							<Name><![CDATA[carLength]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[10]]></Code>
+								<Code><![CDATA[22]]></Code>
 								<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
 							</Value>
 						</Parameter>
@@ -2595,6 +2691,7 @@ if(time(SECOND)>3000 && testsPassed<11) throw new IllegalStateException("TEST TI
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
 					<ShowLabel>true</ShowLabel>
+					<PresentationId>1796155859623</PresentationId>
 					<ActiveObjectClass>
 						<PackageName><![CDATA[train_load_unload_tests]]></PackageName>
 						<ClassName><![CDATA[TrainLoadUnload]]></ClassName>
@@ -2924,7 +3021,7 @@ if(time(SECOND)>3000 && testsPassed<11) throw new IllegalStateException("TEST TI
 						<Parameter>
 							<Name><![CDATA[carLength]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[10]]></Code>
+								<Code><![CDATA[22]]></Code>
 								<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
 							</Value>
 						</Parameter>
@@ -3020,6 +3117,7 @@ if(time(SECOND)>3000 && testsPassed<11) throw new IllegalStateException("TEST TI
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
 					<ShowLabel>true</ShowLabel>
+					<PresentationId>1796155865504</PresentationId>
 					<ActiveObjectClass>
 						<PackageName><![CDATA[train_load_unload_tests]]></PackageName>
 						<ClassName><![CDATA[TrainLoadUnload]]></ClassName>
@@ -3349,7 +3447,7 @@ if(time(SECOND)>3000 && testsPassed<11) throw new IllegalStateException("TEST TI
 						<Parameter>
 							<Name><![CDATA[carLength]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[10]]></Code>
+								<Code><![CDATA[22]]></Code>
 								<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
 							</Value>
 						</Parameter>
@@ -3445,6 +3543,7 @@ if(time(SECOND)>3000 && testsPassed<11) throw new IllegalStateException("TEST TI
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
 					<ShowLabel>true</ShowLabel>
+					<PresentationId>1796155749260</PresentationId>
 					<ActiveObjectClass>
 						<PackageName><![CDATA[train_load_unload_tests]]></PackageName>
 						<ClassName><![CDATA[TrainLoadUnload]]></ClassName>
@@ -3774,7 +3873,7 @@ if(time(SECOND)>3000 && testsPassed<11) throw new IllegalStateException("TEST TI
 						<Parameter>
 							<Name><![CDATA[carLength]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[10]]></Code>
+								<Code><![CDATA[22]]></Code>
 								<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
 							</Value>
 						</Parameter>
@@ -3870,6 +3969,7 @@ if(time(SECOND)>3000 && testsPassed<11) throw new IllegalStateException("TEST TI
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
 					<ShowLabel>true</ShowLabel>
+					<PresentationId>1796155746635</PresentationId>
 					<ActiveObjectClass>
 						<PackageName><![CDATA[train_load_unload_tests]]></PackageName>
 						<ClassName><![CDATA[TrainLoadUnload]]></ClassName>
@@ -4199,7 +4299,7 @@ if(time(SECOND)>3000 && testsPassed<11) throw new IllegalStateException("TEST TI
 						<Parameter>
 							<Name><![CDATA[carLength]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[10]]></Code>
+								<Code><![CDATA[22]]></Code>
 								<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
 							</Value>
 						</Parameter>
@@ -4295,6 +4395,7 @@ if(time(SECOND)>3000 && testsPassed<11) throw new IllegalStateException("TEST TI
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
 					<ShowLabel>true</ShowLabel>
+					<PresentationId>1796155743215</PresentationId>
 					<ActiveObjectClass>
 						<PackageName><![CDATA[train_load_unload_tests]]></PackageName>
 						<ClassName><![CDATA[TrainLoadUnload]]></ClassName>
@@ -4624,7 +4725,7 @@ if(time(SECOND)>3000 && testsPassed<11) throw new IllegalStateException("TEST TI
 						<Parameter>
 							<Name><![CDATA[carLength]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[10]]></Code>
+								<Code><![CDATA[22]]></Code>
 								<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
 							</Value>
 						</Parameter>
@@ -4720,6 +4821,7 @@ if(time(SECOND)>3000 && testsPassed<11) throw new IllegalStateException("TEST TI
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
 					<ShowLabel>true</ShowLabel>
+					<PresentationId>1796155740388</PresentationId>
 					<ActiveObjectClass>
 						<PackageName><![CDATA[train_load_unload_tests]]></PackageName>
 						<ClassName><![CDATA[TrainLoadUnload]]></ClassName>
@@ -5049,7 +5151,7 @@ if(time(SECOND)>3000 && testsPassed<11) throw new IllegalStateException("TEST TI
 						<Parameter>
 							<Name><![CDATA[carLength]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[10]]></Code>
+								<Code><![CDATA[22]]></Code>
 								<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
 							</Value>
 						</Parameter>
@@ -5145,6 +5247,7 @@ if(time(SECOND)>3000 && testsPassed<11) throw new IllegalStateException("TEST TI
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
 					<ShowLabel>true</ShowLabel>
+					<PresentationId>1796155733767</PresentationId>
 					<ActiveObjectClass>
 						<PackageName><![CDATA[train_load_unload_tests]]></PackageName>
 						<ClassName><![CDATA[TrainLoadUnload]]></ClassName>
@@ -5288,6 +5391,7 @@ if(time(SECOND)>3000 && testsPassed<11) throw new IllegalStateException("TEST TI
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
 					<ShowLabel>true</ShowLabel>
+					<PresentationId>1796155868649</PresentationId>
 					<ActiveObjectClass>
 						<PackageName><![CDATA[train_load_unload_tests]]></PackageName>
 						<ClassName><![CDATA[TrainLoadUnload]]></ClassName>
@@ -5565,7 +5669,7 @@ if(time(SECOND)>3000 && testsPassed<11) throw new IllegalStateException("TEST TI
 						<Parameter>
 							<Name><![CDATA[carLength]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[10]]></Code>
+								<Code><![CDATA[22]]></Code>
 								<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
 							</Value>
 						</Parameter>
@@ -5661,6 +5765,7 @@ if(time(SECOND)>3000 && testsPassed<11) throw new IllegalStateException("TEST TI
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
 					<ShowLabel>true</ShowLabel>
+					<PresentationId>1796155731642</PresentationId>
 					<ActiveObjectClass>
 						<PackageName><![CDATA[train_load_unload_tests]]></PackageName>
 						<ClassName><![CDATA[TrainLoadUnload]]></ClassName>
@@ -5804,6 +5909,7 @@ if(time(SECOND)>3000 && testsPassed<11) throw new IllegalStateException("TEST TI
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
 					<ShowLabel>true</ShowLabel>
+					<PresentationId>1796155871016</PresentationId>
 					<ActiveObjectClass>
 						<PackageName><![CDATA[train_load_unload_tests]]></PackageName>
 						<ClassName><![CDATA[TrainLoadUnload]]></ClassName>
@@ -6246,6 +6352,240 @@ if(time(SECOND)>3000 && testsPassed<11) throw new IllegalStateException("TEST TI
 			</Presentation>
 
 				</Railyard>
+                <EmbeddedObjectPresentation>
+					<Id>1796152012867</Id>
+					<Name><![CDATA[station0_presentation]]></Name>
+					<X>0</X><Y>0</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
+					<EmbeddedIcon>false</EmbeddedIcon>
+					<Z>0</Z>
+					<Rotation>0.0</Rotation>
+					<ScaleType>AUTOMATICALLY_CALCULATED</ScaleType>
+					<GISScaleForRealEmbeddedObjectPresentationSize>1000</GISScaleForRealEmbeddedObjectPresentationSize>
+					<GISScaleForFixedEmbeddedObjectPresentationSize>1000000000</GISScaleForFixedEmbeddedObjectPresentationSize>
+					<Latitude>0.0</Latitude>
+					<Longitude>0.0</Longitude>
+                </EmbeddedObjectPresentation>
+                <EmbeddedObjectPresentation>
+					<Id>1796155731642</Id>
+					<Name><![CDATA[station10_presentation]]></Name>
+					<X>0</X><Y>0</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
+					<EmbeddedIcon>false</EmbeddedIcon>
+					<Z>0</Z>
+					<Rotation>0.0</Rotation>
+					<ScaleType>AUTOMATICALLY_CALCULATED</ScaleType>
+					<GISScaleForRealEmbeddedObjectPresentationSize>1000</GISScaleForRealEmbeddedObjectPresentationSize>
+					<GISScaleForFixedEmbeddedObjectPresentationSize>1000000000</GISScaleForFixedEmbeddedObjectPresentationSize>
+					<Latitude>0.0</Latitude>
+					<Longitude>0.0</Longitude>
+                </EmbeddedObjectPresentation>
+                <EmbeddedObjectPresentation>
+					<Id>1796155733767</Id>
+					<Name><![CDATA[station9_presentation]]></Name>
+					<X>0</X><Y>0</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
+					<EmbeddedIcon>false</EmbeddedIcon>
+					<Z>0</Z>
+					<Rotation>0.0</Rotation>
+					<ScaleType>AUTOMATICALLY_CALCULATED</ScaleType>
+					<GISScaleForRealEmbeddedObjectPresentationSize>1000</GISScaleForRealEmbeddedObjectPresentationSize>
+					<GISScaleForFixedEmbeddedObjectPresentationSize>1000000000</GISScaleForFixedEmbeddedObjectPresentationSize>
+					<Latitude>0.0</Latitude>
+					<Longitude>0.0</Longitude>
+                </EmbeddedObjectPresentation>
+                <EmbeddedObjectPresentation>
+					<Id>1796155740388</Id>
+					<Name><![CDATA[station8_presentation]]></Name>
+					<X>0</X><Y>0</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
+					<EmbeddedIcon>false</EmbeddedIcon>
+					<Z>0</Z>
+					<Rotation>0.0</Rotation>
+					<ScaleType>AUTOMATICALLY_CALCULATED</ScaleType>
+					<GISScaleForRealEmbeddedObjectPresentationSize>1000</GISScaleForRealEmbeddedObjectPresentationSize>
+					<GISScaleForFixedEmbeddedObjectPresentationSize>1000000000</GISScaleForFixedEmbeddedObjectPresentationSize>
+					<Latitude>0.0</Latitude>
+					<Longitude>0.0</Longitude>
+                </EmbeddedObjectPresentation>
+                <EmbeddedObjectPresentation>
+					<Id>1796155743215</Id>
+					<Name><![CDATA[station7_presentation]]></Name>
+					<X>0</X><Y>0</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
+					<EmbeddedIcon>false</EmbeddedIcon>
+					<Z>0</Z>
+					<Rotation>0.0</Rotation>
+					<ScaleType>AUTOMATICALLY_CALCULATED</ScaleType>
+					<GISScaleForRealEmbeddedObjectPresentationSize>1000</GISScaleForRealEmbeddedObjectPresentationSize>
+					<GISScaleForFixedEmbeddedObjectPresentationSize>1000000000</GISScaleForFixedEmbeddedObjectPresentationSize>
+					<Latitude>0.0</Latitude>
+					<Longitude>0.0</Longitude>
+                </EmbeddedObjectPresentation>
+                <EmbeddedObjectPresentation>
+					<Id>1796155746635</Id>
+					<Name><![CDATA[station6_presentation]]></Name>
+					<X>0</X><Y>0</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
+					<EmbeddedIcon>false</EmbeddedIcon>
+					<Z>0</Z>
+					<Rotation>0.0</Rotation>
+					<ScaleType>AUTOMATICALLY_CALCULATED</ScaleType>
+					<GISScaleForRealEmbeddedObjectPresentationSize>1000</GISScaleForRealEmbeddedObjectPresentationSize>
+					<GISScaleForFixedEmbeddedObjectPresentationSize>1000000000</GISScaleForFixedEmbeddedObjectPresentationSize>
+					<Latitude>0.0</Latitude>
+					<Longitude>0.0</Longitude>
+                </EmbeddedObjectPresentation>
+                <EmbeddedObjectPresentation>
+					<Id>1796155749260</Id>
+					<Name><![CDATA[station5_presentation]]></Name>
+					<X>0</X><Y>0</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
+					<EmbeddedIcon>false</EmbeddedIcon>
+					<Z>0</Z>
+					<Rotation>0.0</Rotation>
+					<ScaleType>AUTOMATICALLY_CALCULATED</ScaleType>
+					<GISScaleForRealEmbeddedObjectPresentationSize>1000</GISScaleForRealEmbeddedObjectPresentationSize>
+					<GISScaleForFixedEmbeddedObjectPresentationSize>1000000000</GISScaleForFixedEmbeddedObjectPresentationSize>
+					<Latitude>0.0</Latitude>
+					<Longitude>0.0</Longitude>
+                </EmbeddedObjectPresentation>
+                <EmbeddedObjectPresentation>
+					<Id>1796155856098</Id>
+					<Name><![CDATA[station2_presentation]]></Name>
+					<X>0</X><Y>0</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
+					<EmbeddedIcon>false</EmbeddedIcon>
+					<Z>0</Z>
+					<Rotation>0.0</Rotation>
+					<ScaleType>AUTOMATICALLY_CALCULATED</ScaleType>
+					<GISScaleForRealEmbeddedObjectPresentationSize>1000</GISScaleForRealEmbeddedObjectPresentationSize>
+					<GISScaleForFixedEmbeddedObjectPresentationSize>1000000000</GISScaleForFixedEmbeddedObjectPresentationSize>
+					<Latitude>0.0</Latitude>
+					<Longitude>0.0</Longitude>
+                </EmbeddedObjectPresentation>
+                <EmbeddedObjectPresentation>
+					<Id>1796155859623</Id>
+					<Name><![CDATA[station3_presentation]]></Name>
+					<X>0</X><Y>0</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
+					<EmbeddedIcon>false</EmbeddedIcon>
+					<Z>0</Z>
+					<Rotation>0.0</Rotation>
+					<ScaleType>AUTOMATICALLY_CALCULATED</ScaleType>
+					<GISScaleForRealEmbeddedObjectPresentationSize>1000</GISScaleForRealEmbeddedObjectPresentationSize>
+					<GISScaleForFixedEmbeddedObjectPresentationSize>1000000000</GISScaleForFixedEmbeddedObjectPresentationSize>
+					<Latitude>0.0</Latitude>
+					<Longitude>0.0</Longitude>
+                </EmbeddedObjectPresentation>
+                <EmbeddedObjectPresentation>
+					<Id>1796155865504</Id>
+					<Name><![CDATA[station4_presentation]]></Name>
+					<X>0</X><Y>0</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
+					<EmbeddedIcon>false</EmbeddedIcon>
+					<Z>0</Z>
+					<Rotation>0.0</Rotation>
+					<ScaleType>AUTOMATICALLY_CALCULATED</ScaleType>
+					<GISScaleForRealEmbeddedObjectPresentationSize>1000</GISScaleForRealEmbeddedObjectPresentationSize>
+					<GISScaleForFixedEmbeddedObjectPresentationSize>1000000000</GISScaleForFixedEmbeddedObjectPresentationSize>
+					<Latitude>0.0</Latitude>
+					<Longitude>0.0</Longitude>
+                </EmbeddedObjectPresentation>
+                <EmbeddedObjectPresentation>
+					<Id>1796155868649</Id>
+					<Name><![CDATA[second9_presentation]]></Name>
+					<X>0</X><Y>0</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
+					<EmbeddedIcon>false</EmbeddedIcon>
+					<Z>0</Z>
+					<Rotation>0.0</Rotation>
+					<ScaleType>AUTOMATICALLY_CALCULATED</ScaleType>
+					<GISScaleForRealEmbeddedObjectPresentationSize>1000</GISScaleForRealEmbeddedObjectPresentationSize>
+					<GISScaleForFixedEmbeddedObjectPresentationSize>1000000000</GISScaleForFixedEmbeddedObjectPresentationSize>
+					<Latitude>0.0</Latitude>
+					<Longitude>0.0</Longitude>
+                </EmbeddedObjectPresentation>
+                <EmbeddedObjectPresentation>
+					<Id>1796155871016</Id>
+					<Name><![CDATA[second10_presentation]]></Name>
+					<X>0</X><Y>0</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
+					<EmbeddedIcon>false</EmbeddedIcon>
+					<Z>0</Z>
+					<Rotation>0.0</Rotation>
+					<ScaleType>AUTOMATICALLY_CALCULATED</ScaleType>
+					<GISScaleForRealEmbeddedObjectPresentationSize>1000</GISScaleForRealEmbeddedObjectPresentationSize>
+					<GISScaleForFixedEmbeddedObjectPresentationSize>1000000000</GISScaleForFixedEmbeddedObjectPresentationSize>
+					<Latitude>0.0</Latitude>
+					<Longitude>0.0</Longitude>
+                </EmbeddedObjectPresentation>
+                <EmbeddedObjectPresentation>
+					<Id>1796155908327</Id>
+					<Name><![CDATA[station1_presentation]]></Name>
+					<X>0</X><Y>0</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
+					<EmbeddedIcon>false</EmbeddedIcon>
+					<Z>0</Z>
+					<Rotation>0.0</Rotation>
+					<ScaleType>AUTOMATICALLY_CALCULATED</ScaleType>
+					<GISScaleForRealEmbeddedObjectPresentationSize>1000</GISScaleForRealEmbeddedObjectPresentationSize>
+					<GISScaleForFixedEmbeddedObjectPresentationSize>1000000000</GISScaleForFixedEmbeddedObjectPresentationSize>
+					<Latitude>0.0</Latitude>
+					<Longitude>0.0</Longitude>
+                </EmbeddedObjectPresentation>
 			</Presentation>
 
 				</Level>
@@ -6268,7 +6608,11 @@ private int travelSign;
 private double enteredAt, serviceStarted, distanceAtStart, activeTransferred;
 private int activeCars;
 private boolean transferring;
+// Latch the route before service starts. SelectOutput may inspect its condition
+// before AND after the preceding block executes On exit (which advances index).
+private boolean lastServiceStep;
 
+// Validate configuration and construct a fresh plan for the admitted train.
 private void beginTrain(Agent train) {
     if (activeTrain != null) throw new IllegalStateException("Station already occupied");
     if (track == null) throw new IllegalArgumentException("Set the station track");
@@ -6276,6 +6620,7 @@ private void beginTrain(Agent train) {
         throw new IllegalArgumentException("Station offset must be within the track (metres from its beginning)");
     plan = new RailCargo.Plan(train, commodity, isLoading, constantSpeed, forward,
                              transferRateTph, crawlSpeedMps, approachSpeedMps);
+    lastServiceStep=false;
     activeTrain = train; enteredAt=time(SECOND); activeTransferred=0; activeCars=0;
     lastCrawlSpeed=plan.speed;
     if (RailCargo.side(train,"getTrack",forward)==track && plan.eligible>0) {
@@ -6286,14 +6631,20 @@ private void beginTrain(Agent train) {
             throw new IllegalArgumentException("Station is behind the leading end; choose the other direction or route upstream first");
     }
 }
+// Resolve physical track direction after native routing.
 private void arrivedAtStation(Agent train) {
     travelSign = ((Boolean)RailCargo.side(train,"getOrientation",plan.forward))==plan.forward?1:-1;
     plan.validateFootprint(offset,travelSign,track.length(METER));
 }
+// Bypass movement entirely if no cars can transfer cargo.
 private boolean hasWork() { return plan.eligible>0; }
+// Pure target lookup: never advance the plan from a parameter expression.
 private double carTarget() { return plan.target(offset,travelSign,plan.rolling); }
+// Stationary transfer duration = tonnes / tonnes per second.
 private double dwellSeconds() { return plan.current().quantity/plan.rate; }
+// Capture a stable routing decision for this step, not a mutable index expression.
 private void startTransfer(Agent train) {
+    lastServiceStep = plan.index + 1 == plan.steps.size();
     if (plan.rolling) RailCargo.speed(train,plan.speed);
     else if (RailCargo.number(train,"getSpeed")>1e-5)
         throw new IllegalStateException("Train must be stopped before loading/dumping");
@@ -6301,6 +6652,7 @@ private void startTransfer(Agent train) {
     distanceAtStart=RailCargo.number(train,"getDistanceDriven");
     transferring=true;
 }
+// Convert elapsed time or distance into monotonic cargo progress.
 private void updateTransfer() {
     if(!transferring || activeTrain==null) return;
     RailCargo.Step step=plan.current();
@@ -6310,6 +6662,7 @@ private void updateTransfer() {
     double delta=step.apply(fraction,plan.commodity,plan.loading);
     activeTransferred+=delta; tonnesTransferred+=delta;
 }
+// Verify movement, apply exact remaining cargo, and advance exactly once.
 private void finishCar(Agent train) {
     if (!transferring) throw new IllegalStateException("Car has not started service");
     RailCargo.Step step=plan.current();
@@ -6326,11 +6679,16 @@ private void finishCar(Agent train) {
     }
     transferring=false; plan.index++;
 }
+// A no-work train may bypass service; otherwise every planned step must finish.
 private void finishTrain(Agent train) {
+    if (plan.eligible>0 && !plan.done())
+        throw new IllegalStateException("Station exited before all service steps completed: "
+            +plan.index+"/"+plan.steps.size());
     lastTrainTonnes=activeTransferred; lastTrainCars=activeCars;
     lastTrainSeconds=time(SECOND)-enteredAt; trainsCompleted++;
     activeTrain=null; plan=null; transferring=false;
 }
+// Read-only runtime inspection methods used by the watchdog and UI.
 public boolean isTransferring() { return transferring; }
 public boolean isRolling() { return plan!=null && plan.rolling; }
 public Agent getActiveTrain() { return activeTrain; }
@@ -6338,6 +6696,16 @@ public double getActiveQuantity() { return activeTransferred; }
 public double getConfiguredCrawlSpeed() { return plan==null?lastCrawlSpeed:plan.speed; }
 public int getCurrentCarIndex() { return plan==null?-1:plan.index; }
 ]]></AdditionalClassCode>
+			<StartupCode><![CDATA[//presentation.getOwner().setAgentVisible(false);
+//presentation.getOwner().setVisible(true);
+
+double pixelOffset=getOwner().getScale().toPixels(offset, METER);
+
+Position pos = new Position();
+pos=track.getPositionAtOffset(pixelOffset, pos);
+
+presentation.getOwner().setX(pos.getX());
+presentation.getOwner().setY(pos.getY());]]></StartupCode>
 			<Generic>false</Generic>
 			<GenericParameter>
 				<Id>1795553239569</Id>
@@ -7421,7 +7789,8 @@ public int getCurrentCarIndex() { return plan==null?-1:plan.index; }
 						<Parameter>
 							<Name><![CDATA[onEnter]]></Name>
 							<Value Class="CodeValue">
-								<Code><![CDATA[beginTrain(agent);]]></Code>
+								<Code><![CDATA[// Build the plan before routing to the service path.
+beginTrain(agent);]]></Code>
 							</Value>
 						</Parameter>
 					</Parameters>
@@ -7704,7 +8073,7 @@ public int getCurrentCarIndex() { return plan==null?-1:plan.index; }
 						<Parameter>
 							<Name><![CDATA[cruiseSpeed]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[plan.rolling ? plan.speed : approachSpeedMps]]></Code>
+								<Code><![CDATA[approachSpeedMps]]></Code>
 								<Unit Class="SpeedUnits"><![CDATA[MPS]]></Unit>
 							</Value>
 						</Parameter>
@@ -7723,13 +8092,14 @@ public int getCurrentCarIndex() { return plan==null?-1:plan.index; }
 						<Parameter>
 							<Name><![CDATA[onEnter]]></Name>
 							<Value Class="CodeValue">
-								<Code><![CDATA[RailCargo.speed(train, plan.rolling ? plan.speed : approachSpeedMps);]]></Code>
+								<Code><![CDATA[RailCargo.speed(train, approachSpeedMps);]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
 							<Name><![CDATA[onExit]]></Name>
 							<Value Class="CodeValue">
-								<Code><![CDATA[arrivedAtStation(train);]]></Code>
+								<Code><![CDATA[// Resolve track direction at the service point.
+arrivedAtStation(train);]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
@@ -7882,7 +8252,7 @@ public int getCurrentCarIndex() { return plan==null?-1:plan.index; }
 						<Parameter>
 							<Name><![CDATA[cruiseSpeed]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[plan.rolling ? plan.speed : approachSpeedMps]]></Code>
+								<Code><![CDATA[approachSpeedMps]]></Code>
 								<Unit Class="SpeedUnits"><![CDATA[MPS]]></Unit>
 							</Value>
 						</Parameter>
@@ -8018,13 +8388,15 @@ public int getCurrentCarIndex() { return plan==null?-1:plan.index; }
 						<Parameter>
 							<Name><![CDATA[onEnter]]></Name>
 							<Value Class="CodeValue">
-								<Code><![CDATA[startTransfer(agent);]]></Code>
+								<Code><![CDATA[// Start stationary cargo transfer.
+startTransfer(agent);]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
 							<Name><![CDATA[onExit]]></Name>
 							<Value Class="CodeValue">
-								<Code><![CDATA[finishCar(agent);]]></Code>
+								<Code><![CDATA[// Commit the stopped service step; route uses the latched decision.
+finishCar(agent);]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
@@ -8109,7 +8481,7 @@ public int getCurrentCarIndex() { return plan==null?-1:plan.index; }
 						<Parameter>
 							<Name><![CDATA[condition]]></Name>
 							<Value Class="CodeValue">
-								<Code><![CDATA[plan.done()]]></Code>
+								<Code><![CDATA[lastServiceStep]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
@@ -8121,7 +8493,7 @@ public int getCurrentCarIndex() { return plan==null?-1:plan.index; }
 						<Parameter>
 							<Name><![CDATA[choiceIsVolatile]]></Name>
 							<Value Class="CodeValue">
-								<Code><![CDATA[true]]></Code>
+								<Code><![CDATA[false]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
@@ -8243,7 +8615,7 @@ public int getCurrentCarIndex() { return plan==null?-1:plan.index; }
 						<Parameter>
 							<Name><![CDATA[cruiseSpeed]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[plan.rolling ? plan.speed : approachSpeedMps]]></Code>
+								<Code><![CDATA[plan==null ? approachSpeedMps : plan.speed]]></Code>
 								<Unit Class="SpeedUnits"><![CDATA[MPS]]></Unit>
 							</Value>
 						</Parameter>
@@ -8262,13 +8634,15 @@ public int getCurrentCarIndex() { return plan==null?-1:plan.index; }
 						<Parameter>
 							<Name><![CDATA[onEnter]]></Name>
 							<Value Class="CodeValue">
-								<Code><![CDATA[startTransfer(train);]]></Code>
+								<Code><![CDATA[// Set crawl speed and capture the rolling distance baseline.
+startTransfer(train);]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
 							<Name><![CDATA[onExit]]></Name>
 							<Value Class="CodeValue">
-								<Code><![CDATA[finishCar(train);]]></Code>
+								<Code><![CDATA[// Commit the rolling service step; route uses the latched decision.
+finishCar(train);]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
@@ -8378,7 +8752,7 @@ public int getCurrentCarIndex() { return plan==null?-1:plan.index; }
 						<Parameter>
 							<Name><![CDATA[condition]]></Name>
 							<Value Class="CodeValue">
-								<Code><![CDATA[plan.done()]]></Code>
+								<Code><![CDATA[lastServiceStep]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
@@ -8390,7 +8764,7 @@ public int getCurrentCarIndex() { return plan==null?-1:plan.index; }
 						<Parameter>
 							<Name><![CDATA[choiceIsVolatile]]></Name>
 							<Value Class="CodeValue">
-								<Code><![CDATA[true]]></Code>
+								<Code><![CDATA[false]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
@@ -8841,6 +9215,41 @@ public int getCurrentCarIndex() { return plan==null?-1:plan.index; }
 					<Dy>0</Dy>
 					<Dz>0</Dz>
 				</Line>
+				<Polyline>
+					<Id>1796152116209</Id>
+					<Name><![CDATA[siteArrow]]></Name>
+					<X>0</X><Y>0</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
+					<EmbeddedIcon>false</EmbeddedIcon>
+					<Z>0</Z>
+					<ZHeight>10</ZHeight>
+					<LineWidth>1</LineWidth>
+					<LineColor>-256</LineColor>
+					<LineMaterial>null</LineMaterial>
+					<LineStyle>SOLID</LineStyle>
+					<BeginArrowSize>1</BeginArrowSize>
+					<BeginArrowStyle>0</BeginArrowStyle>
+					<EndArrowSize>1</EndArrowSize>
+					<EndArrowStyle>0</EndArrowStyle>
+					<FillColor>-1644806</FillColor>
+					<FillColorCode><![CDATA[isLoading ? Color.green : Color.red]]></FillColorCode>
+					<FillMaterial>null</FillMaterial>
+					<Points>
+					   <Point><X>0</X><Y>0</Y><Z>0</Z></Point>
+					   <Point><X>30</X><Y>-30</Y><Z>0</Z></Point>
+					   <Point><X>10</X><Y>-30</Y><Z>0</Z></Point>
+					   <Point><X>10</X><Y>-90</Y><Z>0</Z></Point>
+					   <Point><X>-10</X><Y>-90</Y><Z>0</Z></Point>
+					   <Point><X>-10</X><Y>-30</Y><Z>0</Z></Point>
+					   <Point><X>-30</X><Y>-30</Y><Z>0</Z></Point>
+					   <Point><X>-10</X><Y>-10</Y><Z>0</Z></Point>
+					</Points>
+					<Closed>true</Closed>
+				</Polyline>
 			</Presentation>
 
 				</Level>
@@ -9063,7 +9472,7 @@ public int getCurrentCarIndex() { return plan==null?-1:plan.index; }
 			<ScaleRuler>
 				<Id>1806500000096</Id>
 				<Name><![CDATA[scale]]></Name>
-				<X>0</X><Y>-150</Y>
+				<X>-50</X><Y>-80</Y>
 				<PublicFlag>false</PublicFlag>
 				<PresentationFlag>false</PresentationFlag>
 				<ShowLabel>false</ShowLabel>
@@ -9094,7 +9503,7 @@ public int getCurrentCarIndex() { return plan==null?-1:plan.index; }
 
 			<Presentation>
 				<Figure3D>
-					<Id>1796146799380</Id>
+					<Id>1796151244721</Id>
 					<Name><![CDATA[hopperCar]]></Name>
 					<X>0</X><Y>0</Y>
 					<Label><X>0</X><Y>-10</Y></Label>
@@ -9258,6 +9667,7 @@ public class RailCargo implements Serializable {
     public static final double EPS = 1e-8;
     // Weak keys avoid retaining disposed cars. Separate engine runs have distinct cars.
     private static final Map<Object, State> cargo = Collections.synchronizedMap(new WeakHashMap<Object, State>());
+    /** Persistent runtime cargo record for one physical vehicle. */
     public static class State implements Serializable {
         private static final long serialVersionUID = 1L;
         public String commodity;
@@ -9273,6 +9683,7 @@ public class RailCargo implements Serializable {
             this.amount = amount; this.capacity = capacity;
         }
     }
+    /** Retrieve or lazily initialize a car record. */
     public static State state(Object car) {
         if (car == null) throw new IllegalArgumentException("Null railcar");
         synchronized(cargo) {
@@ -9281,10 +9692,12 @@ public class RailCargo implements Serializable {
             return result;
         }
     }
+    /** Initialize cargo at creation, not at each station visit. */
     public static void setCargo(Object car, String commodity, double amount, double capacity) {
         if (car == null) throw new IllegalArgumentException("Null railcar");
         cargo.put(car, new State(commodity, amount, capacity));
     }
+    /** Exclude traction vehicles from commodity service. */
     public static void setLocomotive(Object car) {
         State s = state(car); s.serviceable = false;
     }
@@ -9295,6 +9708,7 @@ public class RailCargo implements Serializable {
     public static void positive(double n, String label) {
         if (!Double.isFinite(n) || n <= 0) throw new IllegalArgumentException(label + " must be finite and positive");
     }
+    /** Determine eligible tonnes without mutating cargo. */
     public static double required(State s, String commodity, boolean loading) {
         commodity = requireCommodity(commodity);
         if (!s.serviceable) return 0;
@@ -9324,6 +9738,7 @@ public class RailCargo implements Serializable {
     public static void speed(Object train, double value) {
         call(train, "setSpeed", new Class<?>[]{double.class}, value);
     }
+    /** One physical interval, with initial cargo and monotonic applied quantity. */
     public static class Step implements Serializable {
         private static final long serialVersionUID = 1L;
         public final Object car;
@@ -9337,7 +9752,8 @@ public class RailCargo implements Serializable {
         }
         public double center() { return before + length / 2; }
         public double end() { return before + length; }
-        public double apply(double fraction, String commodity, boolean loading) {
+        /** Apply only incremental progress; repeated calls are idempotent. */
+    public double apply(double fraction, String commodity, boolean loading) {
             if (!Double.isFinite(fraction)) throw new IllegalArgumentException("Nonfinite progress");
             double next = quantity * Math.max(0, Math.min(1, fraction));
             next = Math.max(applied, next);
@@ -9348,6 +9764,7 @@ public class RailCargo implements Serializable {
             return delta;
         }
     }
+    /** Ordered service steps and safe crawl speed for one train visit. */
     public static class Plan implements Serializable {
         private static final long serialVersionUID = 1L;
         public final ArrayList<Step> steps = new ArrayList<Step>();
@@ -9356,7 +9773,8 @@ public class RailCargo implements Serializable {
         public final double rate, length, speed;
         public final int eligible;
         public int index;
-        public Plan(Object train, String commodity, boolean loading, boolean rolling,
+        /** Build in travel order; retain every physical interval in rolling mode. */
+    public Plan(Object train, String commodity, boolean loading, boolean rolling,
                     boolean forward, double tph, double requestedSpeed, double maxAutoSpeed) {
             this.commodity = requireCommodity(commodity);
             this.loading=loading; this.rolling=rolling; this.forward=forward;
@@ -9377,15 +9795,18 @@ public class RailCargo implements Serializable {
             if(rolling && count>0 && speed>safe+EPS)
                 throw new IllegalArgumentException("Crawl speed exceeds transfer capacity; use automatic speed or <= " + safe + " m/s");
         }
-        public boolean done() { return index>=steps.size(); }
+        /** True only after all planned steps have been committed. */
+    public boolean done() { return index>=steps.size(); }
         public Step current() {
             if(done()) throw new IllegalStateException("No car remaining");
             return steps.get(index);
         }
-        public double target(double station, int sign, boolean end) {
+        /** Leading-end target from station offset and signed car geometry. */
+    public double target(double station, int sign, boolean end) {
             Step s=current(); return station+sign*(end?s.end():s.center());
         }
-        public void validateFootprint(double station, int sign, double trackLength) {
+        /** Require sufficient track beyond the service point for the consist. */
+    public void validateFootprint(double station, int sign, double trackLength) {
             if(!Double.isFinite(station) || !Double.isFinite(trackLength) || station<0 || station>trackLength ||
                station+sign*length<0 || station+sign*length>trackLength)
                 throw new IllegalArgumentException("Service track needs a full train length beyond the station in the movement direction");
@@ -9413,11 +9834,13 @@ public class RailCargoTests {
         try {action.run();} catch(IllegalArgumentException ex) {rejected=true;}
         check(rejected,message);
     }
+    /** Minimal stand-in for native railcar geometry. */
     public static class Car {
         final double length;
         Car(double length){this.length=length;}
         public double getLength(){return length;}
     }
+    /** Minimal stand-in for native train API. */
     public static class Train {
         final Car[] cars;
         Train(Car...cars){this.cars=cars;}
@@ -9427,6 +9850,7 @@ public class RailCargoTests {
     static RailCargo.Plan plan(Train t,boolean load,boolean roll,boolean forward) {
         return new RailCargo.Plan(t,"coal",load,roll,forward,3600,0,1);
     }
+    /** Exercise all combinations of direction, mode and operation. */
     public static int run() {
         assertions=0;
         for(boolean load:new boolean[]{false,true})
@@ -9442,6 +9866,11 @@ public class RailCargoTests {
             check(p.eligible==2,"two eligible cars");
             check(p.steps.size()==(roll?4:2),"correct service steps");
             near(p.length,57,"mixed car lengths");
+            // Explicit independent endpoints for this asymmetric fixture.
+            p.index=p.steps.size()-1;
+            near(p.target(100,forward?1:-1,roll),
+                roll?(forward?157:43):(forward?151:68),"final mixed-length alignment");
+            p.index=0;
             if(roll) near(p.speed,0.12,"automatic safe speed uses shortest service time");
             double total=0;
             for(RailCargo.Step step:p.steps) {
@@ -9463,7 +9892,23 @@ public class RailCargoTests {
             rejects(()->p.validateFootprint(980,1,1000),"positive overflow rejected");
             rejects(()->p.validateFootprint(20,-1,1000),"negative overflow rejected");
         }
-        Car a=new Car(10);Train t=new Train(a);RailCargo.setCargo(a,"coal",100,100);
+        // Regression for the native 14.1 m consist, including the trailing locomotive.
+        Car loco14=new Car(14.1), coal14a=new Car(14.1), coke14=new Car(14.1), coal14b=new Car(14.1);
+        Train t14=new Train(loco14,coal14a,coke14,coal14b);
+        RailCargo.setLocomotive(loco14);
+        RailCargo.setCargo(coal14a,"coal",50,118);
+        RailCargo.setCargo(coke14,"coke",75,118);
+        RailCargo.setCargo(coal14b,"coal",118,118);
+        for(boolean forward:new boolean[]{false,true})
+        for(boolean rolling:new boolean[]{false,true}) {
+            RailCargo.Plan p14=plan(t14,false,rolling,forward);
+            p14.index=p14.steps.size()-1;
+            near(p14.target(500,forward?1:-1,rolling),
+                rolling?(forward?556.4:443.6):(forward?549.35:464.75),
+                "14.1 m fixture endpoint");
+        }
+        // Invalid inputs and single-car geometry boundary cases.
+    Car a=new Car(10);Train t=new Train(a);RailCargo.setCargo(a,"coal",100,100);
         rejects(()->new RailCargo.Plan(t,"coal",false,true,true,3600,1,1),"unsafe fixed crawl speed rejected");
         rejects(()->new RailCargo.Plan(t,"coal",false,false,true,0,0,1),"zero transfer rate rejected");
         rejects(()->new RailCargo.Plan(t,"",false,false,true,3600,0,1),"blank commodity rejected");

@@ -1,13 +1,11 @@
 # Validation
 
-## Executed outside AnyLogic
+## Executed for this revision
 
-- Compiled the actual RailCargo and RailCargoTests Java sources with Java 21.
-- Ran RailCargoTests: **186 assertions passed**.
-- Compiled the block's additional Java code and the native test harness against minimal API stubs. This checks Java syntax and internal type consistency; it does not verify AnyLogic APIs or generated classes.
-- Parsed both native model files and verified unique element IDs, experiment structure, connector object/port references, service offset units, identical block/cargo code, and removal of copied Oakland-specific references.
-- Verified the standalone native test model contains 11 tracks, 13 station instances, and no terrain objects or external custom library requirements.
-- Verified CRLF text files and excluded compiled Java/Python files from the deliverable.
+- Compiled the standalone Java sources and ran RailCargoTests: **198 assertions passed** (including mixed-length and 14.1 m endpoint regressions).
+- Parsed the revised native XML and confirmed both embedded Java classes match the standalone files.
+- Inspected completion selectors, approach/spotting speed expressions and rolling speed expression in XML.
+- No native AnyLogic compiler or engine is available here. The revised native agent code and event ordering are not runtime-verified.
 
 ## Native AnyLogic tests created, not executed here
 
@@ -31,10 +29,23 @@ Assertions check final cargo, transfer totals, locomotive/commodity exclusion, z
 
 The pure Java tests also cover variable car lengths, partial transfer progress, idempotent completion, cargo identity after recoupling, empty trains, out-of-range service footprint, excessive crawl speed, invalid rate/capacity/amount/commodity, and reverse placement geometry.
 
+## Expected geometry
+
+For four 14.1 m vehicles (indices 0 locomotive, 1 coal, 2 coke, 3 coal), at station offset 500 m:
+
+| Scenarios | Expected leading-end offset (m) |
+| --- | ---: |
+| 0, 1, 9 | 549.35 |
+| 2, 3 | 556.40 |
+| 4, 5 | 464.75 |
+| 6, 7 | 443.60 |
+| 8 | 200.00 |
+| 10 (return station at 400) | 364.75 |
+
+Rolling endpoints deliberately include the trailing locomotive in reverse travel, unlike the earlier observed premature exit. Assertions are calculated from actual vehicle lengths, not this table.
+
 ## Remaining checks
 
-- Compile and run both models in the user's AnyLogic 8.9.10 installation.
-- Run the standalone native regression experiment to completion.
-- Check the original connected example after restoring its terrain file and custom libraries.
-- Validate a real facility route, train lengths, rates, capacities, queue behavior, downstream backpressure, and changing yard occupancy. The tests do not claim to validate the external TrainAutoMove library or its switch/reversal behavior.
-- Snapshot restoration is intentionally outside the supported runtime cargo ledger behavior.
+- Compile and run RunLoadingDumpingTests in AnyLogic; confirm all 11 scenarios complete.
+- Verify that the latched routing condition remains stable across native block transmissions and that rolling speed is applied at the first service interval.
+- Validate actual facility routing, occupancy and downstream backpressure separately.

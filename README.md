@@ -2,15 +2,21 @@
 
 Open `TrainLoadUnloadTests.alp` first in AnyLogic 8.9.10 or newer. Run **RunLoadingDumpingTests**. It needs only the standard Rail and Process Modeling libraries and no 3D files. It calls the cargo/planning unit tests, runs 11 native scenarios, reports each result in the console, and finishes after all scenarios pass. A 3,000-second simulation-time watchdog fails a stalled test.
 
-**Validation here:** 186 Java cargo/planning assertions passed. Java bodies for the block and test harness compiled against minimal API stubs. XML consistency checks passed. **AnyLogic compilation and native execution have not been performed:** this environment has no AnyLogic installation. The test model is provided for that remaining verification, not as evidence that the native scenarios passed.
+**Validation of this revision:** 198 standalone Java assertions passed; native XML parses and embedded Java matches the standalone sources. AnyLogic is not installed here, so native compilation and the 11-scenario run remain unverified.
 
 ## Files
 
-- `trainloadingunloading_modified.alp`: your original model reassembled as one `.alp`, with the rewritten `TrainLoadUnload` block and a connected source → loading/dumping example → disposal demonstration on a separate straight track in Main. The original routing demonstration is retained. Restore your omitted `3d` folder beside this file, and retain your existing `easyTrainCouple` and `easy_train_routing` libraries to run the original model.
-- `TrainLoadUnloadTests.alp`: separate, self-contained AnyLogic regression model using exactly the same block and cargo logic.
-- `java/RailCargo.java`, `java/RailCargoTests.java`: the cargo/planning implementation and executable unit tests, also embedded in the AnyLogic models. No external Java files need to be added in AnyLogic.
-- `VALIDATION.md`: performed checks, native scenario matrix, and remaining checks.
-- `documentation/rail-routing.md`: proposed update to the existing repository document `docs/projects/rail-routing.md`. No repository commit was made.
+- `TrainLoadUnloadTests.alp`: updated self-contained native regression model from model (3).zip.
+- `java/RailCargo.java`, `java/RailCargoTests.java`: commented implementation and standalone regression tests, also embedded in the model.
+- `VALIDATION.md`: current checks and expected outcomes.
+- `documentation/rail-routing.md`: proposed repository documentation update; no commit made.
+
+## December 1 revision
+
+- Native alignment expectations use actual vehicle lengths in fixture order, independently of the service plan. Rolling mode traverses the entire consist; stopped mode ends at the last eligible car center.
+- Completion routing uses `lastServiceStep`, captured at the start of each transfer, so advancing the index on exit cannot change the SelectOutput decision. A guard rejects premature station exit.
+- Approach and spotting use `approachSpeedMps`; rolling service uses the computed crawl speed. The 3,000-second watchdog and diagnostics are retained.
+- Comments explain the test harness, station lifecycle, cargo ledger, and planning code.
 
 ## Use the block
 
@@ -55,5 +61,5 @@ The ledger follows the same car objects through coupling/decoupling and between 
 
 The block exposes `trainsCompleted`, `carsCompleted`, `tonnesTransferred`, `lastTrainCars`, `lastTrainTonnes`, `lastTrainSeconds`, and `lastCrawlSpeed`. It also exposes runtime inspection methods used by the native tests: `isTransferring()`, `isRolling()`, `getActiveTrain()`, `getActiveQuantity()`, `getConfiguredCrawlSpeed()`, and `getCurrentCarIndex()`.
 
-The new connected example in the original Main initializes four cars, excludes the first as a locomotive, and dumps the remaining three cars. Expected completed quantity is **354 tonnes**. The original model's existing routing behavior and its external library code are separate from this new example.
+The original routing demonstration is not included in this uploaded test-only package.
 # VictorvilleCemex_0

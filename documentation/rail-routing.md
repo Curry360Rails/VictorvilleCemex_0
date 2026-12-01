@@ -29,3 +29,7 @@ Verified outside AnyLogic: 186 cargo/planning Java assertions passed; block and 
 Created TrainLoadUnloadTests.alp with 11 native scenarios: all eight operation/mode/direction combinations, incompatible/no-work bypass, repeated dumping, and loading followed by reverse dumping. Assertions cover mass balance, service motion, timing bounds, and final alignment. Run the experiment in AnyLogic before treating the block as validated. The original model also has a separate connected demonstration station; its existing routing example and external libraries are retained.
 
 Proposed replacement for docs/projects/rail-routing.md. No repository commit was made; approval is required before committing this documentation update.
+
+## December 1 regression revision (proposed)
+
+User-reported native failures exposed hardcoded 10 m geometry, mutable SelectOutput conditions, and slow approach movement. Revised model (3).zip uses geometry-derived independent assertions, a latched final-step decision, a premature-exit guard, and separate approach/crawl speeds. Rolling mode retains all physical vehicle intervals. Standalone Java tests: 198 assertions passed; revised native run pending. No repository changes committed.

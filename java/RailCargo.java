@@ -8,6 +8,7 @@ public class RailCargo implements Serializable {
     public static final double EPS = 1e-8;
     // Weak keys avoid retaining disposed cars. Separate engine runs have distinct cars.
     private static final Map<Object, State> cargo = Collections.synchronizedMap(new WeakHashMap<Object, State>());
+    /** Persistent runtime cargo record for one physical vehicle. */
     public static class State implements Serializable {
         private static final long serialVersionUID = 1L;
         public String commodity;
@@ -23,6 +24,7 @@ public class RailCargo implements Serializable {
             this.amount = amount; this.capacity = capacity;
         }
     }
+    /** Retrieve or lazily initialize a car record. */
     public static State state(Object car) {
         if (car == null) throw new IllegalArgumentException("Null railcar");
         synchronized(cargo) {
@@ -31,10 +33,12 @@ public class RailCargo implements Serializable {
             return result;
         }
     }
+    /** Initialize cargo at creation, not at each station visit. */
     public static void setCargo(Object car, String commodity, double amount, double capacity) {
         if (car == null) throw new IllegalArgumentException("Null railcar");
         cargo.put(car, new State(commodity, amount, capacity));
     }
+    /** Exclude traction vehicles from commodity service. */
     public static void setLocomotive(Object car) {
         State s = state(car); s.serviceable = false;
     }
@@ -45,6 +49,7 @@ public class RailCargo implements Serializable {
     public static void positive(double n, String label) {
         if (!Double.isFinite(n) || n <= 0) throw new IllegalArgumentException(label + " must be finite and positive");
     }
+    /** Determine eligible tonnes without mutating cargo. */
     public static double required(State s, String commodity, boolean loading) {
         commodity = requireCommodity(commodity);
         if (!s.serviceable) return 0;
@@ -74,6 +79,7 @@ public class RailCargo implements Serializable {
     public static void speed(Object train, double value) {
         call(train, "setSpeed", new Class<?>[]{double.class}, value);
     }
+    /** One physical interval, with initial cargo and monotonic applied quantity. */
     public static class Step implements Serializable {
         private static final long serialVersionUID = 1L;
         public final Object car;
@@ -87,7 +93,8 @@ public class RailCargo implements Serializable {
         }
         public double center() { return before + length / 2; }
         public double end() { return before + length; }
-        public double apply(double fraction, String commodity, boolean loading) {
+        /** Apply only incremental progress; repeated calls are idempotent. */
+    public double apply(double fraction, String commodity, boolean loading) {
             if (!Double.isFinite(fraction)) throw new IllegalArgumentException("Nonfinite progress");
             double next = quantity * Math.max(0, Math.min(1, fraction));
             next = Math.max(applied, next);
@@ -98,6 +105,7 @@ public class RailCargo implements Serializable {
             return delta;
         }
     }
+    /** Ordered service steps and safe crawl speed for one train visit. */
     public static class Plan implements Serializable {
         private static final long serialVersionUID = 1L;
         public final ArrayList<Step> steps = new ArrayList<Step>();
@@ -106,7 +114,8 @@ public class RailCargo implements Serializable {
         public final double rate, length, speed;
         public final int eligible;
         public int index;
-        public Plan(Object train, String commodity, boolean loading, boolean rolling,
+        /** Build in travel order; retain every physical interval in rolling mode. */
+    public Plan(Object train, String commodity, boolean loading, boolean rolling,
                     boolean forward, double tph, double requestedSpeed, double maxAutoSpeed) {
             this.commodity = requireCommodity(commodity);
             this.loading=loading; this.rolling=rolling; this.forward=forward;
@@ -127,15 +136,18 @@ public class RailCargo implements Serializable {
             if(rolling && count>0 && speed>safe+EPS)
                 throw new IllegalArgumentException("Crawl speed exceeds transfer capacity; use automatic speed or <= " + safe + " m/s");
         }
-        public boolean done() { return index>=steps.size(); }
+        /** True only after all planned steps have been committed. */
+    public boolean done() { return index>=steps.size(); }
         public Step current() {
             if(done()) throw new IllegalStateException("No car remaining");
             return steps.get(index);
         }
-        public double target(double station, int sign, boolean end) {
+        /** Leading-end target from station offset and signed car geometry. */
+    public double target(double station, int sign, boolean end) {
             Step s=current(); return station+sign*(end?s.end():s.center());
         }
-        public void validateFootprint(double station, int sign, double trackLength) {
+        /** Require sufficient track beyond the service point for the consist. */
+    public void validateFootprint(double station, int sign, double trackLength) {
             if(!Double.isFinite(station) || !Double.isFinite(trackLength) || station<0 || station>trackLength ||
                station+sign*length<0 || station+sign*length>trackLength)
                 throw new IllegalArgumentException("Service track needs a full train length beyond the station in the movement direction");

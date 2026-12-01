@@ -44,6 +44,7 @@ private void setupTrain(Agent train,int i) {
     RailCargo.setCargo(RailCargo.car(train,1),i==8?"coke":"coal",50,118);
     RailCargo.setCargo(RailCargo.car(train,2),"coke",75,118);
     RailCargo.setCargo(RailCargo.car(train,3),loading(i)?"":(i==8?"coke":"coal"),loading(i)?0:118,118);
+    
     traceln("START scenario "+i+" | "+(loading(i)?"load":"dump")+" | "+(stations()[i].constantSpeed?"rolling":"stop")+" | "+(forwards(i)?"forward":"reverse"));
 }
 // Sample actual motion and cargo bounds during service.
@@ -231,7 +232,7 @@ source10.inject();
 				<Connector>
 					<Id>1806500000111</Id>
 					<Name><![CDATA[connector1806500000110]]></Name>
-					<X>620</X><Y>110</Y>
+					<X>630</X><Y>100</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -258,13 +259,13 @@ source10.inject();
 					</TargetConnectableItemReference>
 					<Points>
 						<Point><X>0</X><Y>0</Y></Point>
-						<Point><X>80</X><Y>0</Y></Point>
+						<Point><X>79</X><Y>0</Y></Point>
 					</Points>
 				</Connector>
 				<Connector>
 					<Id>1806500000113</Id>
 					<Name><![CDATA[connector1806500000112]]></Name>
-					<X>720</X><Y>110</Y>
+					<X>789</X><Y>100</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -291,13 +292,13 @@ source10.inject();
 					</TargetConnectableItemReference>
 					<Points>
 						<Point><X>0</X><Y>0</Y></Point>
-						<Point><X>210</X><Y>0</Y></Point>
+						<Point><X>141</X><Y>0</Y></Point>
 					</Points>
 				</Connector>
 				<Connector>
 					<Id>1806500000125</Id>
 					<Name><![CDATA[connector1806500000124]]></Name>
-					<X>620</X><Y>175</Y>
+					<X>630</X><Y>180</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -324,13 +325,13 @@ source10.inject();
 					</TargetConnectableItemReference>
 					<Points>
 						<Point><X>0</X><Y>0</Y></Point>
-						<Point><X>80</X><Y>0</Y></Point>
+						<Point><X>79</X><Y>0</Y></Point>
 					</Points>
 				</Connector>
 				<Connector>
 					<Id>1806500000127</Id>
 					<Name><![CDATA[connector1806500000126]]></Name>
-					<X>720</X><Y>175</Y>
+					<X>789</X><Y>180</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -357,13 +358,13 @@ source10.inject();
 					</TargetConnectableItemReference>
 					<Points>
 						<Point><X>0</X><Y>0</Y></Point>
-						<Point><X>210</X><Y>0</Y></Point>
+						<Point><X>141</X><Y>0</Y></Point>
 					</Points>
 				</Connector>
 				<Connector>
 					<Id>1806500000139</Id>
 					<Name><![CDATA[connector1806500000138]]></Name>
-					<X>620</X><Y>240</Y>
+					<X>630</X><Y>260</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -390,13 +391,13 @@ source10.inject();
 					</TargetConnectableItemReference>
 					<Points>
 						<Point><X>0</X><Y>0</Y></Point>
-						<Point><X>80</X><Y>0</Y></Point>
+						<Point><X>79</X><Y>0</Y></Point>
 					</Points>
 				</Connector>
 				<Connector>
 					<Id>1806500000141</Id>
 					<Name><![CDATA[connector1806500000140]]></Name>
-					<X>720</X><Y>240</Y>
+					<X>789</X><Y>260</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -423,13 +424,13 @@ source10.inject();
 					</TargetConnectableItemReference>
 					<Points>
 						<Point><X>0</X><Y>0</Y></Point>
-						<Point><X>210</X><Y>0</Y></Point>
+						<Point><X>141</X><Y>0</Y></Point>
 					</Points>
 				</Connector>
 				<Connector>
 					<Id>1806500000153</Id>
 					<Name><![CDATA[connector1806500000152]]></Name>
-					<X>630</X><Y>295</Y>
+					<X>630</X><Y>340</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -456,13 +457,13 @@ source10.inject();
 					</TargetConnectableItemReference>
 					<Points>
 						<Point><X>0</X><Y>0</Y></Point>
-						<Point><X>79</X><Y>30</Y></Point>
+						<Point><X>79</X><Y>0</Y></Point>
 					</Points>
 				</Connector>
 				<Connector>
 					<Id>1806500000155</Id>
 					<Name><![CDATA[connector1806500000154]]></Name>
-					<X>789</X><Y>325</Y>
+					<X>789</X><Y>340</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -489,13 +490,13 @@ source10.inject();
 					</TargetConnectableItemReference>
 					<Points>
 						<Point><X>0</X><Y>0</Y></Point>
-						<Point><X>141</X><Y>-30</Y></Point>
+						<Point><X>141</X><Y>0</Y></Point>
 					</Points>
 				</Connector>
 				<Connector>
 					<Id>1806500000167</Id>
 					<Name><![CDATA[connector1806500000166]]></Name>
-					<X>620</X><Y>370</Y>
+					<X>630</X><Y>420</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -522,13 +523,13 @@ source10.inject();
 					</TargetConnectableItemReference>
 					<Points>
 						<Point><X>0</X><Y>0</Y></Point>
-						<Point><X>80</X><Y>0</Y></Point>
+						<Point><X>79</X><Y>0</Y></Point>
 					</Points>
 				</Connector>
 				<Connector>
 					<Id>1806500000169</Id>
 					<Name><![CDATA[connector1806500000168]]></Name>
-					<X>720</X><Y>370</Y>
+					<X>789</X><Y>420</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -555,13 +556,13 @@ source10.inject();
 					</TargetConnectableItemReference>
 					<Points>
 						<Point><X>0</X><Y>0</Y></Point>
-						<Point><X>210</X><Y>0</Y></Point>
+						<Point><X>141</X><Y>0</Y></Point>
 					</Points>
 				</Connector>
 				<Connector>
 					<Id>1806500000181</Id>
 					<Name><![CDATA[connector1806500000180]]></Name>
-					<X>620</X><Y>435</Y>
+					<X>630</X><Y>500</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -588,13 +589,13 @@ source10.inject();
 					</TargetConnectableItemReference>
 					<Points>
 						<Point><X>0</X><Y>0</Y></Point>
-						<Point><X>80</X><Y>0</Y></Point>
+						<Point><X>79</X><Y>0</Y></Point>
 					</Points>
 				</Connector>
 				<Connector>
 					<Id>1806500000183</Id>
 					<Name><![CDATA[connector1806500000182]]></Name>
-					<X>720</X><Y>435</Y>
+					<X>789</X><Y>500</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -621,13 +622,13 @@ source10.inject();
 					</TargetConnectableItemReference>
 					<Points>
 						<Point><X>0</X><Y>0</Y></Point>
-						<Point><X>210</X><Y>0</Y></Point>
+						<Point><X>141</X><Y>0</Y></Point>
 					</Points>
 				</Connector>
 				<Connector>
 					<Id>1806500000195</Id>
 					<Name><![CDATA[connector1806500000194]]></Name>
-					<X>620</X><Y>500</Y>
+					<X>630</X><Y>580</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -654,13 +655,13 @@ source10.inject();
 					</TargetConnectableItemReference>
 					<Points>
 						<Point><X>0</X><Y>0</Y></Point>
-						<Point><X>80</X><Y>0</Y></Point>
+						<Point><X>79</X><Y>0</Y></Point>
 					</Points>
 				</Connector>
 				<Connector>
 					<Id>1806500000197</Id>
 					<Name><![CDATA[connector1806500000196]]></Name>
-					<X>720</X><Y>500</Y>
+					<X>789</X><Y>580</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -687,13 +688,13 @@ source10.inject();
 					</TargetConnectableItemReference>
 					<Points>
 						<Point><X>0</X><Y>0</Y></Point>
-						<Point><X>210</X><Y>0</Y></Point>
+						<Point><X>141</X><Y>0</Y></Point>
 					</Points>
 				</Connector>
 				<Connector>
 					<Id>1806500000209</Id>
 					<Name><![CDATA[connector1806500000208]]></Name>
-					<X>620</X><Y>565</Y>
+					<X>630</X><Y>660</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -720,13 +721,13 @@ source10.inject();
 					</TargetConnectableItemReference>
 					<Points>
 						<Point><X>0</X><Y>0</Y></Point>
-						<Point><X>80</X><Y>0</Y></Point>
+						<Point><X>79</X><Y>0</Y></Point>
 					</Points>
 				</Connector>
 				<Connector>
 					<Id>1806500000211</Id>
 					<Name><![CDATA[connector1806500000210]]></Name>
-					<X>720</X><Y>565</Y>
+					<X>789</X><Y>660</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -753,13 +754,13 @@ source10.inject();
 					</TargetConnectableItemReference>
 					<Points>
 						<Point><X>0</X><Y>0</Y></Point>
-						<Point><X>210</X><Y>0</Y></Point>
+						<Point><X>141</X><Y>0</Y></Point>
 					</Points>
 				</Connector>
 				<Connector>
 					<Id>1806500000223</Id>
 					<Name><![CDATA[connector1806500000222]]></Name>
-					<X>620</X><Y>630</Y>
+					<X>630</X><Y>740</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -786,13 +787,13 @@ source10.inject();
 					</TargetConnectableItemReference>
 					<Points>
 						<Point><X>0</X><Y>0</Y></Point>
-						<Point><X>80</X><Y>0</Y></Point>
+						<Point><X>79</X><Y>0</Y></Point>
 					</Points>
 				</Connector>
 				<Connector>
 					<Id>1806500000225</Id>
 					<Name><![CDATA[connector1806500000224]]></Name>
-					<X>720</X><Y>630</Y>
+					<X>789</X><Y>740</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -819,13 +820,13 @@ source10.inject();
 					</TargetConnectableItemReference>
 					<Points>
 						<Point><X>0</X><Y>0</Y></Point>
-						<Point><X>210</X><Y>0</Y></Point>
+						<Point><X>141</X><Y>0</Y></Point>
 					</Points>
 				</Connector>
 				<Connector>
 					<Id>1806500000237</Id>
 					<Name><![CDATA[connector1806500000236]]></Name>
-					<X>620</X><Y>695</Y>
+					<X>630</X><Y>820</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -852,13 +853,13 @@ source10.inject();
 					</TargetConnectableItemReference>
 					<Points>
 						<Point><X>0</X><Y>0</Y></Point>
-						<Point><X>80</X><Y>0</Y></Point>
+						<Point><X>79</X><Y>0</Y></Point>
 					</Points>
 				</Connector>
 				<Connector>
 					<Id>1806500000240</Id>
 					<Name><![CDATA[connector1806500000239]]></Name>
-					<X>720</X><Y>695</Y>
+					<X>789</X><Y>820</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -885,13 +886,13 @@ source10.inject();
 					</TargetConnectableItemReference>
 					<Points>
 						<Point><X>0</X><Y>0</Y></Point>
-						<Point><X>100</X><Y>0</Y></Point>
+						<Point><X>40</X><Y>0</Y></Point>
 					</Points>
 				</Connector>
 				<Connector>
 					<Id>1806500000242</Id>
 					<Name><![CDATA[connector1806500000241]]></Name>
-					<X>840</X><Y>695</Y>
+					<X>909</X><Y>820</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -918,13 +919,13 @@ source10.inject();
 					</TargetConnectableItemReference>
 					<Points>
 						<Point><X>0</X><Y>0</Y></Point>
-						<Point><X>90</X><Y>0</Y></Point>
+						<Point><X>21</X><Y>0</Y></Point>
 					</Points>
 				</Connector>
 				<Connector>
 					<Id>1806500000254</Id>
 					<Name><![CDATA[connector1806500000253]]></Name>
-					<X>620</X><Y>760</Y>
+					<X>630</X><Y>910</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -951,13 +952,13 @@ source10.inject();
 					</TargetConnectableItemReference>
 					<Points>
 						<Point><X>0</X><Y>0</Y></Point>
-						<Point><X>80</X><Y>0</Y></Point>
+						<Point><X>79</X><Y>0</Y></Point>
 					</Points>
 				</Connector>
 				<Connector>
 					<Id>1806500000257</Id>
 					<Name><![CDATA[connector1806500000256]]></Name>
-					<X>720</X><Y>760</Y>
+					<X>789</X><Y>910</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -984,13 +985,13 @@ source10.inject();
 					</TargetConnectableItemReference>
 					<Points>
 						<Point><X>0</X><Y>0</Y></Point>
-						<Point><X>100</X><Y>0</Y></Point>
+						<Point><X>40</X><Y>0</Y></Point>
 					</Points>
 				</Connector>
 				<Connector>
 					<Id>1806500000259</Id>
 					<Name><![CDATA[connector1806500000258]]></Name>
-					<X>840</X><Y>760</Y>
+					<X>909</X><Y>910</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -1017,7 +1018,7 @@ source10.inject();
 					</TargetConnectableItemReference>
 					<Points>
 						<Point><X>0</X><Y>0</Y></Point>
-						<Point><X>90</X><Y>0</Y></Point>
+						<Point><X>21</X><Y>0</Y></Point>
 					</Points>
 				</Connector>
 			</Connectors>
@@ -1320,7 +1321,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 						<Parameter>
 							<Name><![CDATA[carLength]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[22]]></Code>
+								<Code><![CDATA[14.1]]></Code>
 								<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
 							</Value>
 						</Parameter>
@@ -1411,7 +1412,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000107</Id>
 					<Name><![CDATA[station0]]></Name>
-					<X>700</X><Y>100</Y>
+					<X>700</X><Y>60</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -1552,7 +1553,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000115</Id>
 					<Name><![CDATA[source1]]></Name>
-					<X>600</X><Y>165</Y>
+					<X>600</X><Y>180</Y>
 					<Label><X>-15</X><Y>-30</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -1743,7 +1744,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 						<Parameter>
 							<Name><![CDATA[carLength]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[22]]></Code>
+								<Code><![CDATA[14.1]]></Code>
 								<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
 							</Value>
 						</Parameter>
@@ -1834,7 +1835,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000121</Id>
 					<Name><![CDATA[station1]]></Name>
-					<X>700</X><Y>165</Y>
+					<X>700</X><Y>140</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -1926,7 +1927,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000122</Id>
 					<Name><![CDATA[dispose1]]></Name>
-					<X>930</X><Y>165</Y>
+					<X>930</X><Y>180</Y>
 					<Label><X>-30</X><Y>-30</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -1978,7 +1979,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000129</Id>
 					<Name><![CDATA[source2]]></Name>
-					<X>600</X><Y>230</Y>
+					<X>600</X><Y>260</Y>
 					<Label><X>-15</X><Y>-30</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -2169,7 +2170,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 						<Parameter>
 							<Name><![CDATA[carLength]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[22]]></Code>
+								<Code><![CDATA[14.1]]></Code>
 								<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
 							</Value>
 						</Parameter>
@@ -2260,7 +2261,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000135</Id>
 					<Name><![CDATA[station2]]></Name>
-					<X>700</X><Y>230</Y>
+					<X>700</X><Y>220</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -2352,7 +2353,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000136</Id>
 					<Name><![CDATA[dispose2]]></Name>
-					<X>930</X><Y>230</Y>
+					<X>930</X><Y>260</Y>
 					<Label><X>-30</X><Y>-30</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -2404,7 +2405,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000143</Id>
 					<Name><![CDATA[source3]]></Name>
-					<X>600</X><Y>295</Y>
+					<X>600</X><Y>340</Y>
 					<Label><X>-15</X><Y>-30</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -2595,7 +2596,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 						<Parameter>
 							<Name><![CDATA[carLength]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[22]]></Code>
+								<Code><![CDATA[14.1]]></Code>
 								<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
 							</Value>
 						</Parameter>
@@ -2686,7 +2687,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000149</Id>
 					<Name><![CDATA[station3]]></Name>
-					<X>700</X><Y>295</Y>
+					<X>700</X><Y>300</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -2778,7 +2779,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000150</Id>
 					<Name><![CDATA[dispose3]]></Name>
-					<X>930</X><Y>295</Y>
+					<X>930</X><Y>340</Y>
 					<Label><X>-30</X><Y>-30</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -2830,7 +2831,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000157</Id>
 					<Name><![CDATA[source4]]></Name>
-					<X>600</X><Y>360</Y>
+					<X>600</X><Y>420</Y>
 					<Label><X>-15</X><Y>-30</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -3021,7 +3022,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 						<Parameter>
 							<Name><![CDATA[carLength]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[22]]></Code>
+								<Code><![CDATA[14.1]]></Code>
 								<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
 							</Value>
 						</Parameter>
@@ -3112,7 +3113,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000163</Id>
 					<Name><![CDATA[station4]]></Name>
-					<X>700</X><Y>360</Y>
+					<X>700</X><Y>380</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -3204,7 +3205,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000164</Id>
 					<Name><![CDATA[dispose4]]></Name>
-					<X>930</X><Y>360</Y>
+					<X>930</X><Y>420</Y>
 					<Label><X>-30</X><Y>-30</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -3256,7 +3257,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000171</Id>
 					<Name><![CDATA[source5]]></Name>
-					<X>600</X><Y>425</Y>
+					<X>600</X><Y>500</Y>
 					<Label><X>-15</X><Y>-30</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -3447,7 +3448,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 						<Parameter>
 							<Name><![CDATA[carLength]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[22]]></Code>
+								<Code><![CDATA[14.1]]></Code>
 								<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
 							</Value>
 						</Parameter>
@@ -3538,7 +3539,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000177</Id>
 					<Name><![CDATA[station5]]></Name>
-					<X>700</X><Y>425</Y>
+					<X>700</X><Y>460</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -3630,7 +3631,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000178</Id>
 					<Name><![CDATA[dispose5]]></Name>
-					<X>930</X><Y>425</Y>
+					<X>930</X><Y>500</Y>
 					<Label><X>-30</X><Y>-30</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -3682,7 +3683,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000185</Id>
 					<Name><![CDATA[source6]]></Name>
-					<X>600</X><Y>490</Y>
+					<X>600</X><Y>580</Y>
 					<Label><X>-15</X><Y>-30</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -3873,7 +3874,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 						<Parameter>
 							<Name><![CDATA[carLength]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[22]]></Code>
+								<Code><![CDATA[14.1]]></Code>
 								<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
 							</Value>
 						</Parameter>
@@ -3964,7 +3965,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000191</Id>
 					<Name><![CDATA[station6]]></Name>
-					<X>700</X><Y>490</Y>
+					<X>700</X><Y>540</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -4056,7 +4057,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000192</Id>
 					<Name><![CDATA[dispose6]]></Name>
-					<X>930</X><Y>490</Y>
+					<X>930</X><Y>580</Y>
 					<Label><X>-30</X><Y>-30</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -4108,7 +4109,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000199</Id>
 					<Name><![CDATA[source7]]></Name>
-					<X>600</X><Y>555</Y>
+					<X>600</X><Y>660</Y>
 					<Label><X>-15</X><Y>-30</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -4299,7 +4300,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 						<Parameter>
 							<Name><![CDATA[carLength]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[22]]></Code>
+								<Code><![CDATA[14.1]]></Code>
 								<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
 							</Value>
 						</Parameter>
@@ -4390,7 +4391,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000205</Id>
 					<Name><![CDATA[station7]]></Name>
-					<X>700</X><Y>555</Y>
+					<X>700</X><Y>620</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -4482,7 +4483,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000206</Id>
 					<Name><![CDATA[dispose7]]></Name>
-					<X>930</X><Y>555</Y>
+					<X>930</X><Y>660</Y>
 					<Label><X>-30</X><Y>-30</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -4534,7 +4535,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000213</Id>
 					<Name><![CDATA[source8]]></Name>
-					<X>600</X><Y>620</Y>
+					<X>600</X><Y>740</Y>
 					<Label><X>-15</X><Y>-30</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -4725,7 +4726,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 						<Parameter>
 							<Name><![CDATA[carLength]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[22]]></Code>
+								<Code><![CDATA[14.1]]></Code>
 								<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
 							</Value>
 						</Parameter>
@@ -4816,7 +4817,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000219</Id>
 					<Name><![CDATA[station8]]></Name>
-					<X>700</X><Y>620</Y>
+					<X>700</X><Y>700</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -4908,7 +4909,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000220</Id>
 					<Name><![CDATA[dispose8]]></Name>
-					<X>930</X><Y>620</Y>
+					<X>930</X><Y>740</Y>
 					<Label><X>-30</X><Y>-30</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -4960,7 +4961,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000227</Id>
 					<Name><![CDATA[source9]]></Name>
-					<X>600</X><Y>685</Y>
+					<X>600</X><Y>820</Y>
 					<Label><X>-15</X><Y>-30</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -5151,7 +5152,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 						<Parameter>
 							<Name><![CDATA[carLength]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[22]]></Code>
+								<Code><![CDATA[14.1]]></Code>
 								<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
 							</Value>
 						</Parameter>
@@ -5242,7 +5243,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000233</Id>
 					<Name><![CDATA[station9]]></Name>
-					<X>700</X><Y>685</Y>
+					<X>700</X><Y>780</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -5334,7 +5335,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000234</Id>
 					<Name><![CDATA[dispose9]]></Name>
-					<X>930</X><Y>685</Y>
+					<X>930</X><Y>820</Y>
 					<Label><X>-30</X><Y>-30</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -5386,7 +5387,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000238</Id>
 					<Name><![CDATA[second9]]></Name>
-					<X>820</X><Y>685</Y>
+					<X>820</X><Y>780</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -5478,7 +5479,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000244</Id>
 					<Name><![CDATA[source10]]></Name>
-					<X>600</X><Y>750</Y>
+					<X>600</X><Y>910</Y>
 					<Label><X>-15</X><Y>-30</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -5669,7 +5670,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 						<Parameter>
 							<Name><![CDATA[carLength]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[22]]></Code>
+								<Code><![CDATA[14.1]]></Code>
 								<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
 							</Value>
 						</Parameter>
@@ -5760,7 +5761,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000250</Id>
 					<Name><![CDATA[station10]]></Name>
-					<X>700</X><Y>750</Y>
+					<X>700</X><Y>870</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -5852,7 +5853,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000251</Id>
 					<Name><![CDATA[dispose10]]></Name>
-					<X>930</X><Y>750</Y>
+					<X>930</X><Y>910</Y>
 					<Label><X>-30</X><Y>-30</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -5904,7 +5905,7 @@ return track.getPositionAtOffset(offset, null);]]></Body>
 				<EmbeddedObject>
 					<Id>1806500000255</Id>
 					<Name><![CDATA[second10]]></Name>
-					<X>820</X><Y>750</Y>
+					<X>820</X><Y>870</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -8971,6 +8972,28 @@ finishCar(train);]]></Code>
 
 			<Presentation>
 				<Rectangle>
+					<Id>1796160790656</Id>
+					<Name><![CDATA[rectangle1]]></Name>
+					<X>399</X><Y>73</Y>
+					<Label><X>10</X><Y>10</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
+					<EmbeddedIcon>true</EmbeddedIcon>
+					<Z>0</Z>
+					<ZHeight>10</ZHeight>
+					<LineWidth>1</LineWidth>
+					<LineColor>-16777216</LineColor>
+					<LineMaterial>null</LineMaterial>
+					<LineStyle>SOLID</LineStyle>
+					<Width>80</Width>
+					<Height>69</Height>
+					<Rotation>0.0</Rotation>
+					<FillColor>-10496</FillColor>
+					<FillMaterial>null</FillMaterial>
+				</Rectangle>
+				<Rectangle>
 					<Id>1795553303904</Id>
 					<Name><![CDATA[rectangle]]></Name>
 					<X>399</X><Y>100</Y>
@@ -8989,12 +9012,13 @@ finishCar(train);]]></Code>
 					<Width>80</Width>
 					<Height>20</Height>
 					<Rotation>0.0</Rotation>
-					<FillColor>-1</FillColor>
+					<FillColor>-10496</FillColor>
 					<FillMaterial>null</FillMaterial>
 				</Rectangle>
 				<Polyline>
 					<Id>1795553518207</Id>
 					<Name><![CDATA[polyline]]></Name>
+					<ExcludeFromBuild>true</ExcludeFromBuild>
 					<X>475</X><Y>80</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>true</PublicFlag>
@@ -9085,6 +9109,7 @@ finishCar(train);]]></Code>
 				<Polyline>
 					<Id>1795554045050</Id>
 					<Name><![CDATA[polyline1]]></Name>
+					<ExcludeFromBuild>true</ExcludeFromBuild>
 					<X>406</X><Y>120</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>true</PublicFlag>
@@ -9250,6 +9275,164 @@ finishCar(train);]]></Code>
 					</Points>
 					<Closed>true</Closed>
 				</Polyline>
+				<Polyline>
+					<Id>1796160576759</Id>
+					<Name><![CDATA[polyline4]]></Name>
+					<X>435</X><Y>85</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>false</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
+					<VisibleCode><![CDATA[isLoading]]></VisibleCode>
+					<EmbeddedIcon>true</EmbeddedIcon>
+					<Z>0</Z>
+					<ZHeight>10</ZHeight>
+					<LineWidth>1</LineWidth>
+					<LineColor>-16777216</LineColor>
+					<LineMaterial>null</LineMaterial>
+					<LineStyle>SOLID</LineStyle>
+					<BeginArrowSize>1</BeginArrowSize>
+					<BeginArrowStyle>0</BeginArrowStyle>
+					<EndArrowSize>1</EndArrowSize>
+					<EndArrowStyle>0</EndArrowStyle>
+					<FillColor>-16711936</FillColor>
+					<FillMaterial>null</FillMaterial>
+					<Points>
+					   <Point><X>0</X><Y>0</Y><Z>0</Z></Point>
+					   <Point><X>0</X><Y>10</Y><Z>0</Z></Point>
+					   <Point><X>-15</X><Y>10</Y><Z>0</Z></Point>
+					   <Point><X>5</X><Y>25</Y><Z>0</Z></Point>
+					   <Point><X>25</X><Y>10</Y><Z>0</Z></Point>
+					   <Point><X>10</X><Y>10</Y><Z>0</Z></Point>
+					   <Point><X>10</X><Y>-10</Y><Z>0</Z></Point>
+					   <Point><X>0</X><Y>-10</Y><Z>0</Z></Point>
+					</Points>
+					<Closed>true</Closed>
+				</Polyline>
+				<Polyline>
+					<Id>1796160754144</Id>
+					<Name><![CDATA[polyline5]]></Name>
+					<X>435</X><Y>115</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>false</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
+					<VisibleCode><![CDATA[!isLoading]]></VisibleCode>
+					<EmbeddedIcon>true</EmbeddedIcon>
+					<Z>0</Z>
+					<ZHeight>10</ZHeight>
+					<LineWidth>1</LineWidth>
+					<LineColor>-16777216</LineColor>
+					<LineMaterial>null</LineMaterial>
+					<LineStyle>SOLID</LineStyle>
+					<BeginArrowSize>1</BeginArrowSize>
+					<BeginArrowStyle>0</BeginArrowStyle>
+					<EndArrowSize>1</EndArrowSize>
+					<EndArrowStyle>0</EndArrowStyle>
+					<FillColor>-65536</FillColor>
+					<FillMaterial>null</FillMaterial>
+					<Points>
+					   <Point><X>0</X><Y>0</Y><Z>0</Z></Point>
+					   <Point><X>0</X><Y>10</Y><Z>0</Z></Point>
+					   <Point><X>-15</X><Y>10</Y><Z>0</Z></Point>
+					   <Point><X>5</X><Y>25</Y><Z>0</Z></Point>
+					   <Point><X>25</X><Y>10</Y><Z>0</Z></Point>
+					   <Point><X>10</X><Y>10</Y><Z>0</Z></Point>
+					   <Point><X>10</X><Y>-10</Y><Z>0</Z></Point>
+					   <Point><X>0</X><Y>-10</Y><Z>0</Z></Point>
+					</Points>
+					<Closed>true</Closed>
+				</Polyline>
+				<Oval>
+					<Id>1796160877685</Id>
+					<Name><![CDATA[oval]]></Name>
+					<X>404</X><Y>123</Y>
+					<Label><X>0</X><Y>0</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
+					<EmbeddedIcon>true</EmbeddedIcon>
+					<Z>0</Z>
+					<ZHeight>10</ZHeight>
+					<LineWidth>1</LineWidth>
+					<LineColor>-16777216</LineColor>
+					<LineMaterial>null</LineMaterial>
+					<LineStyle>SOLID</LineStyle>
+					<RadiusX>3</RadiusX>
+					<RadiusY>40</RadiusY>
+					<Rotation>0.0</Rotation>
+					<FillColor>-5952982</FillColor>
+					<FillMaterial>null</FillMaterial>
+				</Oval>
+				<Oval>
+					<Id>1796160888847</Id>
+					<Name><![CDATA[oval1]]></Name>
+					<X>411</X><Y>123</Y>
+					<Label><X>0</X><Y>0</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
+					<EmbeddedIcon>true</EmbeddedIcon>
+					<Z>0</Z>
+					<ZHeight>10</ZHeight>
+					<LineWidth>1</LineWidth>
+					<LineColor>-16777216</LineColor>
+					<LineMaterial>null</LineMaterial>
+					<LineStyle>SOLID</LineStyle>
+					<RadiusX>3</RadiusX>
+					<RadiusY>40</RadiusY>
+					<Rotation>0.0</Rotation>
+					<FillColor>-5952982</FillColor>
+					<FillMaterial>null</FillMaterial>
+				</Oval>
+				<Oval>
+					<Id>1796160903633</Id>
+					<Name><![CDATA[oval2]]></Name>
+					<X>468</X><Y>123</Y>
+					<Label><X>0</X><Y>0</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
+					<EmbeddedIcon>true</EmbeddedIcon>
+					<Z>0</Z>
+					<ZHeight>10</ZHeight>
+					<LineWidth>1</LineWidth>
+					<LineColor>-16777216</LineColor>
+					<LineMaterial>null</LineMaterial>
+					<LineStyle>SOLID</LineStyle>
+					<RadiusX>3</RadiusX>
+					<RadiusY>40</RadiusY>
+					<Rotation>0.0</Rotation>
+					<FillColor>-5952982</FillColor>
+					<FillMaterial>null</FillMaterial>
+				</Oval>
+				<Oval>
+					<Id>1796160903636</Id>
+					<Name><![CDATA[oval3]]></Name>
+					<X>475</X><Y>123</Y>
+					<Label><X>0</X><Y>0</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
+					<EmbeddedIcon>true</EmbeddedIcon>
+					<Z>0</Z>
+					<ZHeight>10</ZHeight>
+					<LineWidth>1</LineWidth>
+					<LineColor>-16777216</LineColor>
+					<LineMaterial>null</LineMaterial>
+					<LineStyle>SOLID</LineStyle>
+					<RadiusX>3</RadiusX>
+					<RadiusY>40</RadiusY>
+					<Rotation>0.0</Rotation>
+					<FillColor>-5952982</FillColor>
+					<FillMaterial>null</FillMaterial>
+				</Oval>
 			</Presentation>
 
 				</Level>
@@ -9392,6 +9575,31 @@ public final RailCargo.State cargo = new RailCargo.State("", 0, 118);
 // Shared contract used by RailCargo and the standalone test fixture.
 public RailCargo.State getCargoState() {
     return cargo;
+}
+
+private static final Map<String, Color> commodityColors =
+    Map.ofEntries(
+        Map.entry("coal",      new Color(40, 40, 40)),
+        Map.entry("coke",      new Color(90, 90, 90)),
+        Map.entry("cement",    new Color(200, 195, 180)),
+        Map.entry("limestone", new Color(230, 225, 200)),
+        Map.entry("sand",      new Color(210, 180, 120)),
+        Map.entry("gravel",    new Color(140, 130, 120)),
+        Map.entry("iron ore",  new Color(160, 65, 40)),
+        Map.entry("grain",     new Color(220, 180, 50)),
+        Map.entry("crude",     new Color(100, 60, 30)),
+        Map.entry("diesel",    new Color(60, 130, 180)),
+        Map.entry("empty",     new Color(190, 190, 190))
+    );
+
+public Color getCargoColor() {
+    if (cargo.amount <= 0)
+        return commodityColors.get("empty");
+
+    return commodityColors.getOrDefault(
+        cargo.commodity.trim().toLowerCase(),
+        Color.GRAY
+    );
 }]]></AdditionalClassCode>
 			<Generic>false</Generic>
 			<GenericParameter>
@@ -9516,7 +9724,7 @@ public RailCargo.State getCargoState() {
 					<X>0</X><Y>0</Y>
 					<Label><X>0</X><Y>-10</Y></Label>
 					<PublicFlag>true</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
+					<PresentationFlag>false</PresentationFlag>
 					<ShowLabel>false</ShowLabel>
 					<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
 					<X>0</X><Y>0</Y><Z>0</Z>
@@ -9529,14 +9737,17 @@ public RailCargo.State getCargoState() {
 						<ColorMapping>
 							<Name><![CDATA[Material__2__Surf]]></Name>
 							<OriginalColor>-11711155</OriginalColor>
+							<Color>-5952982</Color>
 						</ColorMapping>
 						<ColorMapping>
 							<Name><![CDATA[Material__4__Surf]]></Name>
 							<OriginalColor>-8624029</OriginalColor>
+							<Color>-5952982</Color>
 						</ColorMapping>
 						<ColorMapping>
 							<Name><![CDATA[Material__3__Surf]]></Name>
 							<OriginalColor>-7301216</OriginalColor>
+							<Color>-5952982</Color>
 						</ColorMapping>
 					</ColorTable>
 					<AutoScale>true</AutoScale>
@@ -9547,7 +9758,81 @@ public RailCargo.State getCargoState() {
 					<ApplyShading>true</ApplyShading>
 					<InternalLighting>OFF</InternalLighting>
 					<IgnoreSceneLights>false</IgnoreSceneLights>
+					<VisibleCode><![CDATA[cargo.serviceable]]></VisibleCode>
 				</Figure3D>
+				<Figure3D>
+					<Id>1796159780549</Id>
+					<Name><![CDATA[locomotive]]></Name>
+					<X>0</X><Y>0</Y>
+					<Label><X>0</X><Y>-10</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>false</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
+					<X>0</X><Y>0</Y><Z>0</Z>
+					<Label><X>0</X><Y>-10</Y></Label>
+					<ResourceReference>
+						<PackageName><![CDATA[train_load_unload_tests]]></PackageName>
+						<ClassName><![CDATA[3d/locomotive.dae]]></ClassName>
+					</ResourceReference>
+					<ColorTable>
+						<ColorMapping>
+							<Name><![CDATA[Material__6__Surf]]></Name>
+							<OriginalColor>-11711155</OriginalColor>
+						</ColorMapping>
+						<ColorMapping>
+							<Name><![CDATA[Material__4__Surf]]></Name>
+							<OriginalColor>-8624029</OriginalColor>
+						</ColorMapping>
+						<ColorMapping>
+							<Name><![CDATA[Material__2__Surf]]></Name>
+							<OriginalColor>-7301216</OriginalColor>
+						</ColorMapping>
+						<ColorMapping>
+							<Name><![CDATA[Material__3__Surf]]></Name>
+							<OriginalColor>-7301216</OriginalColor>
+						</ColorMapping>
+						<ColorMapping>
+							<Name><![CDATA[Material_Surf]]></Name>
+							<OriginalColor>-5000269</OriginalColor>
+						</ColorMapping>
+					</ColorTable>
+					<AutoScale>true</AutoScale>
+					<Scale>1.0</Scale>
+					<Rotation>0.0</Rotation>
+					<AxisOrder>YZX_AXIS_ORDER</AxisOrder>
+					<SelectedAnimationPose></SelectedAnimationPose>
+					<ApplyShading>true</ApplyShading>
+					<InternalLighting>OFF</InternalLighting>
+					<IgnoreSceneLights>false</IgnoreSceneLights>
+					<VisibleCode><![CDATA[!cargo.serviceable]]></VisibleCode>
+				</Figure3D>
+				<Rectangle>
+					<Id>1796160281310</Id>
+					<Name><![CDATA[rectangle]]></Name>
+					<X>-52</X><Y>-13</Y>
+					<Label><X>10</X><Y>10</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
+					<VisibleCode><![CDATA[cargo.serviceable]]></VisibleCode>
+					<EmbeddedIcon>false</EmbeddedIcon>
+					<Z>0</Z>
+					<ZHeight>10</ZHeight>
+					<LineWidth>1</LineWidth>
+					<LineColor>-16777216</LineColor>
+					<LineColorCode><![CDATA[getCargoColor()]]></LineColorCode>
+					<LineMaterial>null</LineMaterial>
+					<LineStyle>SOLID</LineStyle>
+					<Width>105</Width>
+					<Height>26</Height>
+					<WidthCode><![CDATA[105*cargo.amount/cargo.capacity]]></WidthCode>
+					<Rotation>0.0</Rotation>
+					<FillColor>-1</FillColor>
+					<FillColorCode><![CDATA[getCargoColor()]]></FillColorCode>
+					<FillMaterial>null</FillMaterial>
+				</Rectangle>
 			</Presentation>
 
 				</Level>
@@ -9965,6 +10250,18 @@ public class RailCargoTests {
 		<Resource>
 			<Id>1796146800595</Id>
 			<Path><![CDATA[3d/hoppercar.jpg]]></Path>
+			<ReferencedFromUserCode>false</ReferencedFromUserCode>
+			<Location>FILE_SYSTEM</Location>
+		</Resource>
+		<Resource>
+			<Id>1796158748199</Id>
+			<Path><![CDATA[3d/locomotive.dae]]></Path>
+			<ReferencedFromUserCode>false</ReferencedFromUserCode>
+			<Location>FILE_SYSTEM</Location>
+		</Resource>
+		<Resource>
+			<Id>1796158748200</Id>
+			<Path><![CDATA[3d/locomotive.jpg]]></Path>
 			<ReferencedFromUserCode>false</ReferencedFromUserCode>
 			<Location>FILE_SYSTEM</Location>
 		</Resource>

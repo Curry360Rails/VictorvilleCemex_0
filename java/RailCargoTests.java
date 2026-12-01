@@ -16,6 +16,9 @@ public class RailCargoTests {
     /** Minimal stand-in for native railcar geometry. */
     public static class Car {
         final double length;
+        // Same ownership contract as the native TestRailCar agent.
+        public final RailCargo.State cargo = new RailCargo.State("", 0, 118);
+        public RailCargo.State getCargoState() { return cargo; }
         Car(double length){this.length=length;}
         public double getLength(){return length;}
     }
@@ -32,6 +35,13 @@ public class RailCargoTests {
     /** Exercise all combinations of direction, mode and operation. */
     public static int run() {
         assertions=0;
+        Car ownerA = new Car(10), ownerB = new Car(10);
+        check(RailCargo.state(ownerA) == ownerA.cargo, "state belongs to car");
+        check(ownerA.cargo != ownerB.cargo, "cars have independent records");
+        RailCargo.setCargo(ownerA, "coal", 50, 100);
+        near(ownerA.cargo.amount, 50, "initialization updates owned state");
+        near(ownerB.cargo.amount, 0, "other car unaffected");
+        rejects(() -> RailCargo.state(new Object()), "unsupported car rejected");
         for(boolean load:new boolean[]{false,true})
         for(boolean roll:new boolean[]{false,true})
         for(boolean forward:new boolean[]{false,true}) {

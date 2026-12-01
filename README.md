@@ -55,7 +55,7 @@ RailCargo.setLocomotive(train.getCar(0));
 
 The ledger follows the same car objects through coupling/decoupling and between station blocks. It models cargo amounts, not Fluid Library tanks, stockpiles, finite inventory, or belt flows. External train/car agent types are supported through their public generated Rail Library API; their existing custom cargo fields are not automatically synchronized with this ledger.
 
-**Snapshot limitation:** cargo uses a runtime weak-key registry. AnyLogic save/load snapshots and transfers between separate model processes are not supported by that registry. Persist/restore cargo explicitly before using those workflows.
+**Cargo ownership:** each TestRailCar owns a serializable RailCargo.State, exposed through getCargoState(). No static registry remains. Native AnyLogic snapshot restoration has not been tested.
 
 ## Statistics
 
@@ -63,3 +63,7 @@ The block exposes `trainsCompleted`, `carsCompleted`, `tonnesTransferred`, `last
 
 The original routing demonstration is not included in this uploaded test-only package.
 # VictorvilleCemex_0
+
+
+### Car-owned cargo state
+TestRailCar owns `public final RailCargo.State cargo`, initialized empty with capacity 118 tonnes. `getCargoState()` exposes this record to RailCargo; other car types must provide the same public accessor. `setCargo` updates the existing record. The station planning and movement logic are unchanged. Native AnyLogic compilation and execution remain to be verified.

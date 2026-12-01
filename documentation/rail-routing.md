@@ -33,3 +33,7 @@ Proposed replacement for docs/projects/rail-routing.md. No repository commit was
 ## December 1 regression revision (proposed)
 
 User-reported native failures exposed hardcoded 10 m geometry, mutable SelectOutput conditions, and slow approach movement. Revised model (3).zip uses geometry-derived independent assertions, a latched final-step decision, a premature-exit guard, and separate approach/crawl speeds. Rolling mode retains all physical vehicle intervals. Standalone Java tests: 198 assertions passed; revised native run pending. No repository changes committed.
+
+
+### Car-owned cargo state
+TestRailCar owns `public final RailCargo.State cargo`, initialized empty with capacity 118 tonnes. `getCargoState()` exposes this record to RailCargo; other car types must provide the same public accessor. `setCargo` updates the existing record. The station planning and movement logic are unchanged. Native AnyLogic compilation and execution remain to be verified.

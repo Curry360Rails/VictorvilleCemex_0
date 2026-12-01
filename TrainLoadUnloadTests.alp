@@ -9385,6 +9385,14 @@ finishCar(train);]]></Code>
 		<ActiveObjectClass>
 			<Id>1806500000093</Id>
 			<Name><![CDATA[TestRailCar]]></Name>
+			<AdditionalClassCode><![CDATA[// Each physical car owns its cargo for its entire lifetime.
+// No static registry is needed; recoupling does not change this record.
+public final RailCargo.State cargo = new RailCargo.State("", 0, 118);
+
+// Shared contract used by RailCargo and the standalone test fixture.
+public RailCargo.State getCargoState() {
+    return cargo;
+}]]></AdditionalClassCode>
 			<Generic>false</Generic>
 			<GenericParameter>
 				<Id>1806500000094</Id>
@@ -9665,8 +9673,6 @@ import java.util.*;
 public class RailCargo implements Serializable {
     private static final long serialVersionUID = 1L;
     public static final double EPS = 1e-8;
-    // Weak keys avoid retaining disposed cars. Separate engine runs have distinct cars.
-    private static final Map<Object, State> cargo = Collections.synchronizedMap(new WeakHashMap<Object, State>());
     /** Persistent runtime cargo record for one physical vehicle. */
     public static class State implements Serializable {
         private static final long serialVersionUID = 1L;
@@ -9683,19 +9689,25 @@ public class RailCargo implements Serializable {
             this.amount = amount; this.capacity = capacity;
         }
     }
-    /** Retrieve or lazily initialize a car record. */
+    /** Read the state owned by the physical railcar, never a global registry. */
     public static State state(Object car) {
         if (car == null) throw new IllegalArgumentException("Null railcar");
-        synchronized(cargo) {
-            State result = cargo.get(car);
-            if (result == null) { result = new State("", 0, 118); cargo.put(car, result); }
-            return result;
-        }
+        Object result = call(car, "getCargoState", new Class<?>[0]);
+        if (!(result instanceof State))
+            throw new IllegalArgumentException("Railcar must provide a non-null RailCargo.State");
+        return (State) result;
     }
-    /** Initialize cargo at creation, not at each station visit. */
+    /** Initialize the car-owned record at creation, not on each station visit. */
     public static void setCargo(Object car, String commodity, double amount, double capacity) {
-        if (car == null) throw new IllegalArgumentException("Null railcar");
-        cargo.put(car, new State(commodity, amount, capacity));
+        State next = new State(commodity, amount, capacity);
+        State current = state(car);
+        // Keep the same record identity; reset the fields just as initialization did before.
+        current.commodity = next.commodity;
+        current.amount = next.amount;
+        current.capacity = next.capacity;
+        current.serviceable = next.serviceable;
+        current.loads = next.loads;
+        current.dumps = next.dumps;
     }
     /** Exclude traction vehicles from commodity service. */
     public static void setLocomotive(Object car) {
@@ -9837,6 +9849,9 @@ public class RailCargoTests {
     /** Minimal stand-in for native railcar geometry. */
     public static class Car {
         final double length;
+        // Same ownership contract as the native TestRailCar agent.
+        public final RailCargo.State cargo = new RailCargo.State("", 0, 118);
+        public RailCargo.State getCargoState() { return cargo; }
         Car(double length){this.length=length;}
         public double getLength(){return length;}
     }
@@ -9853,6 +9868,13 @@ public class RailCargoTests {
     /** Exercise all combinations of direction, mode and operation. */
     public static int run() {
         assertions=0;
+        Car ownerA = new Car(10), ownerB = new Car(10);
+        check(RailCargo.state(ownerA) == ownerA.cargo, "state belongs to car");
+        check(ownerA.cargo != ownerB.cargo, "cars have independent records");
+        RailCargo.setCargo(ownerA, "coal", 50, 100);
+        near(ownerA.cargo.amount, 50, "initialization updates owned state");
+        near(ownerB.cargo.amount, 0, "other car unaffected");
+        rejects(() -> RailCargo.state(new Object()), "unsupported car rejected");
         for(boolean load:new boolean[]{false,true})
         for(boolean roll:new boolean[]{false,true})
         for(boolean forward:new boolean[]{false,true}) {

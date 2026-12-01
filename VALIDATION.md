@@ -49,3 +49,7 @@ Rolling endpoints deliberately include the trailing locomotive in reverse travel
 - Compile and run RunLoadingDumpingTests in AnyLogic; confirm all 11 scenarios complete.
 - Verify that the latched routing condition remains stable across native block transmissions and that rolling speed is applied at the first service interval.
 - Validate actual facility routing, occupancy and downstream backpressure separately.
+
+
+### Car-owned cargo state
+TestRailCar owns `public final RailCargo.State cargo`, initialized empty with capacity 118 tonnes. `getCargoState()` exposes this record to RailCargo; other car types must provide the same public accessor. `setCargo` updates the existing record. The station planning and movement logic are unchanged. Native AnyLogic compilation and execution remain to be verified.

@@ -6,8 +6,6 @@ import java.util.*;
 public class RailCargo implements Serializable {
     private static final long serialVersionUID = 1L;
     public static final double EPS = 1e-8;
-    // Weak keys avoid retaining disposed cars. Separate engine runs have distinct cars.
-    private static final Map<Object, State> cargo = Collections.synchronizedMap(new WeakHashMap<Object, State>());
     /** Persistent runtime cargo record for one physical vehicle. */
     public static class State implements Serializable {
         private static final long serialVersionUID = 1L;
@@ -24,19 +22,25 @@ public class RailCargo implements Serializable {
             this.amount = amount; this.capacity = capacity;
         }
     }
-    /** Retrieve or lazily initialize a car record. */
+    /** Read the state owned by the physical railcar, never a global registry. */
     public static State state(Object car) {
         if (car == null) throw new IllegalArgumentException("Null railcar");
-        synchronized(cargo) {
-            State result = cargo.get(car);
-            if (result == null) { result = new State("", 0, 118); cargo.put(car, result); }
-            return result;
-        }
+        Object result = call(car, "getCargoState", new Class<?>[0]);
+        if (!(result instanceof State))
+            throw new IllegalArgumentException("Railcar must provide a non-null RailCargo.State");
+        return (State) result;
     }
-    /** Initialize cargo at creation, not at each station visit. */
+    /** Initialize the car-owned record at creation, not on each station visit. */
     public static void setCargo(Object car, String commodity, double amount, double capacity) {
-        if (car == null) throw new IllegalArgumentException("Null railcar");
-        cargo.put(car, new State(commodity, amount, capacity));
+        State next = new State(commodity, amount, capacity);
+        State current = state(car);
+        // Keep the same record identity; reset the fields just as initialization did before.
+        current.commodity = next.commodity;
+        current.amount = next.amount;
+        current.capacity = next.capacity;
+        current.serviceable = next.serviceable;
+        current.loads = next.loads;
+        current.dumps = next.dumps;
     }
     /** Exclude traction vehicles from commodity service. */
     public static void setLocomotive(Object car) {
